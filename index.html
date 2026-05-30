@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChatterAssist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f0f0;
+  --surface:#ffffff;
+  --surface2:#f5f5f5;
+  --surface3:#ebebeb;
+  --border:#1a1a1a;
+  --border2:#000000;
+  --accent:#1a1aff;
+  --accent-bg:#e8e8ff;
+  --accent-dim:#f0f0ff;
+  --text:#000000;
+  --text2:#222222;
+  --text3:#555555;
+  --green:#006622;--green-bg:#d4f0dc;
+  --amber:#7a4800;--amber-bg:#fff0cc;
+  --red:#880000;--red-bg:#ffe0e0;
+  --teal:#005566;--teal-bg:#d0f0f5;
+  --r:10px;--rs:7px;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-size:15px;min-height:100vh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;font-weight:500}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#999;border-radius:4px}
+button{cursor:pointer;font-family:inherit;font-size:14px;font-weight:700;transition:all 0.12s}
+input,textarea,select{font-family:inherit;font-size:14px;font-weight:500;background:var(--surface);border:2px solid var(--border);border-radius:var(--rs);color:var(--text);outline:none;padding:9px 12px;width:100%}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,26,255,0.1)}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23222' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+.app{display:flex;flex:1;height:100vh;overflow:hidden}
+
+/* ICONS — inline SVG via data URI approach, use text symbols */
+.icon{display:inline-flex;align-items:center;justify-content:center;font-style:normal;line-height:1}
+
+/* NAV */
+.nav{width:56px;background:var(--surface);border-right:2px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:3px;flex-shrink:0}
+.nav-logo{width:34px;height:34px;border-radius:var(--rs);background:#000;border:2px solid #000;display:flex;align-items:center;justify-content:center;margin-bottom:16px;color:#fff;font-size:13px;font-weight:900;letter-spacing:0.04em}
+.nav-btn{width:40px;height:40px;border-radius:var(--rs);background:transparent;border:2px solid transparent;color:var(--text3);display:flex;align-items:center;justify-content:center}
+.nav-btn:hover{background:var(--surface2);color:var(--text);border-color:var(--border)}
+.nav-btn.active{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
+.nav-btn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav-sep{width:28px;height:2px;background:var(--border);margin:7px 0}
+
+/* LAYOUT */
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.panel{display:none;flex-direction:column;height:100%;overflow:hidden}
+.panel.show{display:flex}
+.phead{padding:18px 24px 14px;border-bottom:2px solid var(--border);flex-shrink:0;background:var(--surface)}
+.phead h2{font-size:20px;font-weight:800;letter-spacing:-0.02em;margin-bottom:4px}
+.phead p{font-size:13px;color:var(--text3);font-weight:500}
+.pbody{flex:1;overflow:auto;padding:18px 24px 28px}
+
+/* BUTTONS */
+.btn{padding:9px 16px;border-radius:var(--rs);border:2px solid var(--border);background:var(--surface2);color:var(--text);font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--surface3);color:var(--text)}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.btn-primary{background:#000;border-color:#000;color:#fff;font-weight:800}
+.btn-primary:hover{background:#222;border-color:#222}
+.btn-soft{background:var(--accent-bg);border-color:var(--accent);color:var(--accent);font-weight:800}
+.btn-soft:hover{background:#d0d4ff}
+.btn-success{background:var(--green-bg);border-color:var(--green);color:var(--green);font-weight:800}
+.btn-danger{background:var(--red-bg);border-color:var(--red);color:var(--red);font-weight:800}
+
+/* TAGS */
+.tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;border:2px solid}
+.tag-F{background:var(--amber-bg);color:var(--amber);border-color:var(--amber)}
+.tag-Q{background:var(--green-bg);color:var(--green);border-color:var(--green)}
+.tag-R{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
+.tag-C{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+
+/* CARDS */
+.card{background:var(--surface);border:2px solid var(--border);border-radius:var(--r);padding:15px 17px;margin-bottom:10px;transition:border-color 0.12s}
+.card.clickable{cursor:pointer}
+.card.clickable:hover{border-color:#000;box-shadow:3px 3px 0 #000}
+.card.sel{border-color:var(--accent);background:var(--accent-dim);box-shadow:3px 3px 0 var(--accent)}
+
+/* SUGGEST */
+.suggest-layout{display:flex;height:100%;overflow:hidden}
+.suggest-left{flex:1;display:flex;flex-direction:column;gap:12px;overflow:auto;padding:18px 16px 18px 24px}
+.suggest-right{width:290px;flex-shrink:0;display:flex;flex-direction:column;gap:9px;overflow:auto;padding:18px 24px 18px 16px;border-left:2px solid var(--border)}
+.fan-box{background:var(--surface);border:2px solid var(--border);border-radius:var(--r);overflow:hidden}
+.fan-box-top{padding:10px 14px;border-bottom:2px solid var(--border);display:flex;align-items:center;gap:8px;background:var(--surface2)}
+.fan-box-top span{font-size:11px;color:var(--text2);font-weight:800;text-transform:uppercase;letter-spacing:0.07em}
+.fan-box textarea{width:100%;background:transparent;border:none;padding:13px 14px;color:var(--text);resize:none;line-height:1.65;font-size:15px;font-weight:500;box-shadow:none}
+.fan-box-bot{padding:9px 14px;border-top:2px solid var(--border);display:flex;justify-content:flex-end;background:var(--surface2)}
+.sug-card{background:var(--surface);border:2px solid var(--border);border-radius:var(--r);padding:15px 17px;margin-bottom:10px}
+.sug-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:8px}
+.sug-text{font-size:15px;color:var(--text2);line-height:1.75;margin-bottom:12px;font-weight:500}
+.ctx-box{background:var(--surface);border:2px solid var(--border);border-radius:var(--rs);padding:10px 12px}
+.ctx-box label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:6px;font-weight:800}
+.warn-bar{background:var(--amber-bg);border:2px solid var(--amber);border-radius:var(--rs);padding:10px 14px;font-size:13px;color:var(--amber);font-weight:700;display:flex;align-items:center;gap:8px}
+
+/* TRACKER */
+.t-sidebar{width:210px;border-right:2px solid var(--border);overflow:auto;flex-shrink:0;background:var(--surface)}
+.t-item{padding:9px 14px;cursor:pointer;border-left:3px solid transparent;transition:all 0.1s;font-weight:600}
+.t-item:hover{background:var(--surface2)}
+.t-item.active{background:var(--accent-dim);border-left-color:var(--accent)}
+.beat-row{padding:9px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--border);transition:background 0.1s}
+.beat-row:hover{background:var(--surface2)}
+.beat-row.cur{background:var(--accent-dim)}
+.beat-dot{width:24px;height:24px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;border:2px solid currentColor}
+.prog-bar{height:5px;background:var(--surface3);border-radius:3px;overflow:hidden;margin-bottom:16px;border:1px solid var(--border)}
+.prog-fill{height:100%;background:#000;border-radius:2px;transition:width 0.3s}
+.cur-beat{background:var(--surface);border:2px solid var(--border);border-radius:var(--r);padding:16px 20px;margin-bottom:14px;border-left:5px solid #000}
+.sec-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;font-weight:800;margin-bottom:8px}
+.emoji-btn{width:36px;height:36px;border-radius:6px;border:2px solid var(--border);background:var(--surface2);font-size:17px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all 0.1s}
+.emoji-btn.sel{border-color:var(--accent);background:var(--accent-bg);box-shadow:2px 2px 0 var(--accent)}
+.spinner{display:inline-block;width:15px;height:15px;border:2px solid var(--border);border-top-color:#000;border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-logo">CA</div>
+    <button class="nav-btn active" onclick="show('suggest')" id="nb-suggest" title="Suggest">
+      <svg viewBox="0 0 24 24"><path d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/><path d="M18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/></svg>
+    </button>
+    <button class="nav-btn" onclick="show('scripts')" id="nb-scripts" title="Scripts">
+      <svg viewBox="0 0 24 24"><path d="M8.25 6.75h7.5M8.25 9.75h7.5m-7.5 3h4.5M4.5 3.75a.75.75 0 01.75-.75h13.5a.75.75 0 01.75.75v16.5a.75.75 0 01-.75.75H5.25a.75.75 0 01-.75-.75V3.75z"/></svg>
+    </button>
+    <button class="nav-btn" onclick="show('tracker')" id="nb-tracker" title="Beat Tracker">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button class="nav-btn" onclick="show('listing')" id="nb-listing" title="Re-engage">
+      <svg viewBox="0 0 24 24"><path d="M8.625 9.75a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 01.778-.332 48.294 48.294 0 005.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg>
+    </button>
+    <div class="nav-sep"></div>
+    <button class="nav-btn" onclick="show('models')" id="nb-models" title="Models">
+      <svg viewBox="0 0 24 24"><path d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+    </button>
+    <div style="margin-top:auto">
+      <button class="nav-btn" onclick="show('settings')" id="nb-settings" title="Settings">
+        <svg viewBox="0 0 24 24"><path d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <div class="main">
+
+    <!-- SUGGEST -->
+    <div class="panel show" id="panel-suggest">
+      <div class="phead">
+        <h2>Suggest a reply</h2>
+        <p>Paste the fan's message — get 3 tailored reply options instantly</p>
+      </div>
+      <div class="suggest-layout">
+        <div class="suggest-left">
+          <div id="api-warn" class="warn-bar" style="display:none">
+            <svg style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+            No Groq API key — go to <strong style="cursor:pointer;text-decoration:underline;margin-left:3px" onclick="show('settings')">Settings</strong> to add it.
+          </div>
+          <div class="fan-box">
+            <div class="fan-box-top">
+              <svg style="width:14px;height:14px;stroke:var(--text3);fill:none;stroke-width:2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 01.778-.332 48.294 48.294 0 005.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg>
+              <span>Fan's message</span>
+            </div>
+            <textarea id="fan-msg" rows="4" placeholder="Paste what the fan just sent..."></textarea>
+            <div class="fan-box-bot">
+              <button class="btn btn-primary" onclick="getSuggestions()">
+                <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
+                Get suggestions
+              </button>
+            </div>
+          </div>
+          <div id="suggestions-area"></div>
+        </div>
+
+        <div class="suggest-right">
+          <div class="sec-label">Context</div>
+          <div class="ctx-box"><label>Fan name</label><input id="s-fan-name" placeholder="e.g. Jake"></div>
+          <div class="ctx-box"><label>Chatting as</label><select id="s-model" onchange="updateSuggestTone()"></select></div>
+          <div class="ctx-box"><label>Tone reminder</label><div id="s-tone-text" style="font-size:12px;color:var(--text2);line-height:1.6;min-height:18px"></div></div>
+          <div class="ctx-box"><label>Active script</label><select id="s-script" onchange="updateScriptBeat()"><option value="">None selected</option></select></div>
+          <div class="ctx-box" id="s-beat-box" style="display:none"><label>Current beat</label><select id="s-beat"></select></div>
+          <div class="ctx-box"><label>Goal</label>
+            <select id="s-goal">
+              <option value="engage">Keep conversation going</option>
+              <option value="connect">Build emotional connection</option>
+              <option value="warm">Warm them back up</option>
+              <option value="upsell">Lead toward upsell</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <div class="panel" id="panel-scripts">
+      <div class="phead">
+        <h2>Script library</h2>
+        <p>All scripts — run any to open in beat tracker</p>
+      </div>
+      <div class="pbody">
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+          <input id="search" oninput="filterScripts()" placeholder="Search scripts..." style="flex:1;min-width:160px;width:auto">
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
+            <button class="btn btn-soft" onclick="setTagFilter('ALL')" id="tf-ALL">All</button>
+            <button class="btn" onclick="setTagFilter('F')" id="tf-F">Fantasy</button>
+            <button class="btn" onclick="setTagFilter('Q')" id="tf-Q">Question</button>
+            <button class="btn" onclick="setTagFilter('R')" id="tf-R">Response</button>
+            <button class="btn" onclick="setTagFilter('C')" id="tf-C">Custom</button>
+          </div>
+        </div>
+        <div id="script-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px;align-content:start"></div>
+      </div>
+    </div>
+
+    <!-- TRACKER -->
+    <div class="panel" id="panel-tracker" style="flex-direction:row">
+      <div class="t-sidebar">
+        <div style="padding:10px 14px 5px;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;font-weight:600">Scripts</div>
+        <div id="tracker-list"></div>
+      </div>
+      <div style="flex:1;overflow:auto;padding:16px 22px;background:var(--bg)">
+        <h2 style="font-size:15px;font-weight:500;margin-bottom:14px">Beat tracker</h2>
+        <div style="display:flex;gap:10px;margin-bottom:11px;flex-wrap:wrap">
+          <div style="flex:1;min-width:140px"><div class="sec-label">Fan name</div><input id="t-fan-name" placeholder="e.g. Jake"></div>
+          <div style="flex:1;min-width:140px"><div class="sec-label">Chatting as</div><select id="t-model" onchange="updateTrackerTone()"></select></div>
+        </div>
+        <div id="t-tone-box" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:8px 12px;margin-bottom:13px;font-size:12px;color:var(--text2);line-height:1.6"></div>
+        <div id="tracker-content">
+          <div style="text-align:center;padding:48px 24px;color:var(--text3);background:var(--surface);border-radius:var(--r);border:1px dashed var(--border)">← Pick a script from the left to begin</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LISTING -->
+    <div class="panel" id="panel-listing">
+      <div class="phead">
+        <h2>Re-engage</h2>
+        <p>Fan gone quiet? Pick a template, personalise it and send</p>
+      </div>
+      <div class="pbody">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+          <input id="listing-name" oninput="updateListingName()" placeholder="Type fan's name — auto-fills [NAME] everywhere" style="max-width:320px">
+          <span id="name-ok" style="font-size:12px;color:var(--green);font-weight:500;display:none">✓ Applied</span>
+        </div>
+        <div style="display:flex;gap:16px">
+          <div style="flex:1" id="listing-list"></div>
+          <div id="listing-editor" style="display:none;width:280px;flex-shrink:0">
+            <div class="sec-label">Customise & send</div>
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;border-top:2px solid var(--accent)">
+              <div id="editor-label" style="padding:8px 13px;border-bottom:1px solid var(--border);font-size:10px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.05em"></div>
+              <textarea id="editor-text" rows="6" style="border:none;background:transparent;resize:vertical;padding:11px 13px;line-height:1.7;box-shadow:none"></textarea>
+              <div style="padding:8px 11px;border-top:1px solid var(--border);display:flex;gap:6px;background:var(--surface2)">
+                <button class="btn btn-soft" style="flex:1;justify-content:center" onclick="copyEditor()">
+                  <svg viewBox="0 0 24 24"><path d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/></svg>
+                  Copy message
+                </button>
+                <button class="btn" onclick="resetEditor()">Reset</button>
+              </div>
+            </div>
+            <div style="margin-top:10px;padding:10px 13px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);font-size:12px;color:var(--text3);line-height:1.9">
+              <div style="font-weight:500;color:var(--text2);margin-bottom:3px">Tips</div>
+              <div>Always end with a question</div>
+              <div>Mention something specific you remember</div>
+              <div>Warm — never pushy</div>
+              <div>A free pic helps warm them back up</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODELS -->
+    <div class="panel" id="panel-models">
+      <div class="phead" style="display:flex;align-items:center;justify-content:space-between">
+        <div><h2>Model profiles</h2><p>Creator personas and tone reminders</p></div>
+        <button class="btn btn-soft" onclick="showAddModel()">
+          <svg viewBox="0 0 24 24"><path d="M12 4.5v15m7.5-7.5h-15"/></svg>
+          Add model
+        </button>
+      </div>
+      <div class="pbody" style="display:flex;gap:16px">
+        <div style="flex:1" id="models-list"></div>
+        <div id="model-editor" style="display:none;width:280px;flex-shrink:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;border-top:2px solid var(--accent)">
+          <div id="model-editor-title" style="padding:10px 16px;border-bottom:1px solid var(--border);font-size:12px;font-weight:500;color:var(--accent)">Add model</div>
+          <div style="padding:15px;display:flex;flex-direction:column;gap:11px">
+            <div><div class="sec-label">Emoji</div><div id="emoji-picker" style="display:flex;gap:5px;flex-wrap:wrap"></div></div>
+            <div><div class="sec-label">Name</div><input id="model-name-input" placeholder="e.g. Sophia"></div>
+            <div><div class="sec-label">Tone & personality notes</div><textarea id="model-tone-input" rows="4" placeholder="e.g. Warm and flirty. Always ends with a question..." style="resize:vertical"></textarea></div>
+            <div style="display:flex;gap:7px">
+              <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="saveModel()">Save</button>
+              <button class="btn" onclick="closeModelEditor()">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="panel" id="panel-settings">
+      <div class="phead"><h2>Settings</h2></div>
+      <div class="pbody" style="max-width:460px">
+        <div class="card" style="cursor:default;margin-bottom:14px">
+          <div class="sec-label" style="margin-bottom:7px">Groq API key</div>
+          <div style="font-size:12px;color:var(--text3);margin-bottom:11px;line-height:1.7">Get your free key at <a href="https://console.groq.com" target="_blank" style="color:var(--accent)">console.groq.com</a>. Stored in your browser only — never sent anywhere except Groq.</div>
+          <input id="groq-key-input" type="password" placeholder="gsk_..." style="margin-bottom:10px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <button class="btn btn-primary" onclick="saveApiKey()">Save key</button>
+            <span id="key-saved" style="display:none;font-size:12px;color:var(--green);font-weight:500">✓ Saved</span>
+          </div>
+        </div>
+        <div class="card" style="cursor:default">
+          <div class="sec-label" style="margin-bottom:5px">AI model</div>
+          <div style="font-size:12px;color:var(--text3);line-height:1.7">Using <strong style="color:var(--text2)">llama-3.3-70b-versatile</strong> via Groq — fast and conversational.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const SCRIPTS=[
+  {id:'S1',tag:'F',title:'Can I tell you something?',beats:[
+    {n:1,text:'Opening hook'},
+    {n:2,text:'I have been teasing myself for a while now and I thought you would want to cum with me… can you help me?'},
+    {n:3,text:'do you have your cock in your hand 👀 I want to make sure it\'s hard, I don\'t want to be edging on my own...'},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+    {n:7,explicit:true},
+    {n:8,text:'[NEW SUBS] fuck this pre-recorded content baby I want to do something personal for you I want to beg for you on camera for your cock as I fuck myself yelling your name I want to be yours'},
+  ]},
+  {id:'S2',tag:'F',title:'Lying on bed',beats:[
+    {n:1,text:'Sometimes when I am bored I think of dreams I have and some fantasies I want to come true, you would be a fitting part for all of them. Should I set the scene?'},
+    {n:2,text:'You enter my room... I\'m wearing nothing on your bed! As soon as we lock eyes we both know what we\'re about to get into, it\'s about to get hot, sweaty and naughty fast 🥵'},
+    {n:3,text:'I see a bulge growing in your pants... I wag my finger for you to come closer, and pull down your pants... Ready to hear more… am I being a good girl?'},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+  ]},
+  {id:'S3',tag:'Q',title:'Massage me',beats:[
+    {n:1,text:'Do you think you could massage deeply enough to make me loose? I would need someone who knows what they are doing and isn\'t afraid of touching my oily body 🫣 Would that be you?'},
+    {n:2,text:'I know that touching me might get exciting, do you think if you got hard you would let me get it out?'},
+    {n:3,text:'If I gave you the go ahead and said you can do as you please with my body what would you do? I want to know every second 😫'},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+  ]},
+  {id:'S4',tag:'Q',title:'Moaning',beats:[
+    {n:1,text:'Can I ask a question?'},
+    {n:2,text:'Do you think I look like someone who makes a lot of noise in bed? Would you want to find out?'},
+    {n:3,text:'Okay good because it\'s so weird some people don\'t enjoy a girl who is loud in bed, I hope you\'re not one of them guys 🥺'},
+    {n:4,text:'There is only one way to make me scream and I\'d love to show you but only if you are brave enough 😏'},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+    {n:7,explicit:true},
+  ]},
+  {id:'S5',tag:'F',title:'Meeting fan in public',beats:[
+    {n:1,text:'My dream got hot last night aha, guess who was in it? I will give you a hint I am texting him right now 😉'},
+    {n:2,text:'I could just feel it was you even though I didn\'t see you much in my dream you were very much there 😅 Should I tell you what I dream about?'},
+    {n:3,text:'Imagine you are walking on the sidewalk and you see me walking towards you... I have had a few to drink and I stop and grab your arm. I sit you down on the bench and I tell you I haven\'t had sex for a month and I cannot wait any longer. do you want me to continue…'},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+    {n:7,explicit:true},
+  ]},
+  {id:'S6',tag:'F',title:'About to have a shower',beats:[
+    {n:1,text:'Just been chilling but right now I am not doing much I am just about to have a shower, you should join…'},
+    {n:2,text:'How would you react if you came home to me… I grabbed your hand and led you to the shower slowly undressing you?'},
+    {n:3,explicit:true},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+  ]},
+  {id:'S7',tag:'Q',title:'Dare',beats:[
+    {n:1,text:'Why don\'t we play a game of truth or dare? I am sure I can get creative sooooo truth or dare?'},
+    {n:2,text:'[DARE] I want you to start stroking your dick slowly, using your hand to go up then down and make sure it is nice and wet just like it would feel if it was inside me... can you do that for me? 👀'},
+    {n:3,text:'Continue stroking and think about me walking in the room, messy hair, wearing nothing but one of your shirts. keeping eye contact as I walk towards you...'},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+    {n:7,explicit:true},
+  ]},
+  {id:'S8',tag:'Q',title:'Truth',beats:[
+    {n:1,text:'Why don\'t we play a game of truth or dare? I can get creative, truth or dare?'},
+    {n:2,text:'I want you to read exactly what I would do to you if you came back home to me and then I want to hear your reaction ready?'},
+    {n:3,text:'Are you sure you are ready I want you to slowly get tighter when stroking okay? I am going to set the scene and you are going to feel like I am with you right now… are you alone if not sneak off 🥵'},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+    {n:7,explicit:true},
+  ]},
+  {id:'S9',tag:'Q',title:'Do this video!',beats:[
+    {n:1,text:'If you could see me do anything what would it be?'},
+    {n:2,text:'Well nothing is off limits for you 😁 I would love to be your personal little slut rn are you ready… if not get ready now okay!'},
+    {n:3,text:'Play with it for me I am thinking of it throbbing for me... I am going to make something so hot for you that you\'ll never forget me, ready to get sweaty and cum?'},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+  ]},
+  {id:'S10',tag:'F',title:'Coming home to model',beats:[
+    {n:1,text:'Do you want to hear what I will do to you when you come back home to me, after a long day?'},
+    {n:2,text:'Make sure you are alone, wouldn\'t want to make you hard in front of others when I tell you. Unless that turns you on 😛'},
+    {n:3,text:'[Free Pic] Imagine you come through the door from work after having a rough day. I\'m on the bed waiting for you. I then crawl towards you slowly while keeping eye contact. When I get to your feet I get up to start undoing your shirt and kiss down your body as I do. Will you resist?'},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+    {n:7,explicit:true},
+  ]},
+  {id:'S11',tag:'Q',title:'Want to see a magic trick?',beats:[
+    {n:1,text:'Did you know I like to perform magic tricks aha 😁 Want to hear what my favourite trick is?'},
+    {n:2,text:'My trick is that I can make you throb without even touching you, do you want to know what makes my trick even more impressive?'},
+    {n:3,text:'I can make your throbbing cock cum just as fast! Now are you ready for my magic show? 🤤'},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+    {n:7,text:'[💸 PPV push moment]'},
+  ]},
+  {id:'S12',tag:'Q',title:'Are you a virgin?',beats:[
+    {n:1,text:'Would you mind if I asked something a bit personal?'},
+    {n:2,text:'Is there any chance that you might... be a virgin?'},
+    {n:3,text:'[IF YES] OMG!! No way you are a virgin! That is so cute honestly I love that you are innocent, do you wish you could have me take your virginity? Would you like that? 🥺'},
+    {n:4,text:'Well, I am a really good teacher!! I am sure I can teach you the insides and outs of my body and we will have plenty of time to practice too'},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+    {n:7,explicit:true},
+  ]},
+  {id:'S13',tag:'Q',title:'Big spoon or little spoon?',beats:[
+    {n:1,text:'Do you prefer to be big spoon or little spoon?'},
+    {n:2,text:'[BIG SPOON] Would you be a good big spoon and keep me warm? I would let you hold my ass too'},
+    {n:3,text:'[LITTLE SPOON] You want me to be the one to cuddle you that is so cute 😩 Well I promise to be the best big spooner ever! I might get a little distracted though, do you want to hear what I think I might do?'},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+  ]},
+  {id:'S14',tag:'F',title:'Watch me squirt',beats:[
+    {n:1,text:'You will never guess what I can now do that I have never done before…'},
+    {n:2,text:'My dildo has a vibrating option 😛 I think I could squirt if I use it 🥵 Are you ready to try it out with me?'},
+    {n:3,text:'I\'ve found out a way that I can squirt and to be honest I have been holding it in for half an hour sneakily, I can feel it coming and I would love to squirt for you could you help make it happen babe?'},
+    {n:4,text:'Imagining how it would feel to have you in me without a condom right now... Can I turn the heat up I am getting hot, ready?'},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+  ]},
+  {id:'S15',tag:'Q',title:'Have you done anal?',beats:[
+    {n:1,text:'Can I ask a personal question? It\'s a little bit naughty is that okay?'},
+    {n:2,text:'Have you ever done anal? Because I mean my pussy is tight but my asshole is even tighter 😩'},
+    {n:3,text:'If I said you could stretch my ass with your cock would you be up to the challenge?'},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+    {n:7,explicit:true},
+  ]},
+  {id:'S16',tag:'R',title:'What are you doing?',beats:[
+    {n:1,text:'Nothing really, I could do with some entertaining…'},
+    {n:2,text:'Things get boring when you are alone in bed, do you wish you were here right now?'},
+    {n:3,text:'You should show me what real dick feels like 😩 Do you think you can make me cum hard?'},
+    {n:4,text:'I have a feeling you really know what you are doing, I want to explore every inch of you as you lick every inch of me, head to toe 🫦 Would you do that?'},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+    {n:7,explicit:true},
+    {n:8,explicit:true},
+    {n:9,explicit:true},
+  ]},
+  {id:'S17',tag:'R',title:'Can we fuck?',beats:[
+    {n:1,text:'all I can think about is what it would be like to have you make love to me right now, if you could fuck me in any position first what would it be? 🥵'},
+    {n:2,text:'You do know what a girl likes I can\'t even imagine how good our sex would be, there are a few positions I prefer that make me cum harder 😩 Should I tell you the best one?'},
+    {n:3,explicit:true},
+    {n:4,text:'You know no man has ever made me cum as hard I can make myself cum, do you think you can do better? I want to see if you could make a mess with me, are you up for the challenge baby?'},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+    {n:7,explicit:true},
+  ]},
+  {id:'S18',tag:'R',title:'What are you doing? 2',beats:[
+    {n:1,text:'[Free pic] ugh baby i\'m on my bed right now and not doing anything exciting. Quite bored actually and you know my mind tends to wonder when I am bored 🫣'},
+    {n:2,text:'My mind wonders but my fingers also start to wonder when I\'m bored, any guesses about what they are doing right now? If you guess right we can have some fun 🫦'},
+    {n:3,explicit:true},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+    {n:7,text:'[💸 PPV push moment]'},
+  ]},
+  {id:'S19',tag:'Q',title:'Morning/Evening sex',beats:[
+    {n:1,text:'Evening sex after a good date, with some drinks is always hot 😛 There is nothing better then waking up to a good spoon, but I have a question'},
+    {n:2,text:'Would you be mad if you woke up to me sucking on your hard dick 🥵'},
+    {n:3,explicit:true},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+    {n:7,text:'[💸 PPV push moment]'},
+  ]},
+  {id:'S20',tag:'Q',title:'Alone with model',beats:[
+    {n:1,text:'You are in my head, I don\'t want to boost your ego but I just can\'t get us doing a certain something out of my head 😅 Should I say?'},
+    {n:2,text:'I\'ve let my mind wonder a little too far and got thinking about how we would do it. I cannot help but wonder if you want to fuck me hard, or softly for our first time?'},
+    {n:3,text:'I know exactly what I would do if we were alone together right now, just me and you 😉 No one to distract us… want to hear what I have in mind?'},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+    {n:7,explicit:true},
+  ]},
+  {id:'S21',tag:'R',title:'How are you?',beats:[
+    {n:1,text:'Did some yoga not too long ago, feeling good and nice and stretched. How are you?'},
+    {n:2,text:'I feel like your day can only get better now you are with me 😁 You caught me in a good mood, are you doing anything exciting?'},
+    {n:3,text:'If I am being honest I woke up a little wet this morning, must of had some naughty dreams, but I haven\'t played with myself yet 😅 We should do something about that, are you alone?'},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+    {n:7,explicit:true},
+  ]},
+  {id:'S22',tag:'R',title:'How do I look?',beats:[
+    {n:1,text:'OMG!! I was not expecting that! You are devilishly handsome 😳 I didn\'t think I had a type but if I had to tell someone now I would just show them pics of you 😉 How tall are you?'},
+    {n:2,text:'I am only 5ft 😳 You could throw me about no problem, you could make me do anything you wanted and I couldn\'t say no 😫 I am impressed! Are you big all over?'},
+    {n:3,text:'Well I am a big believer in its more about what you do with it then the size anyways 😉 Do you think that you could make my pussy cum with your dick?'},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+  ]},
+  {id:'S23',tag:'C',title:'Whale tipping strategy',beats:[
+    {n:1,text:'Baby something really bad has just happened!'},
+    {n:2,text:'I was helping my mother move some stuff around and my coat got caught on a nail, now its got a rip in it and it is ruined 😭 I loved this jacket and it\'s my only one!'},
+    {n:3,text:'Just to make it worse tomorrow I have a really important shoot, I can\'t afford to get a new one babe — can you help me pay for them baby, I would really owe you, I\'ll even get your name on them as a way of saying thank you 💗'},
+    {n:4,text:'I\'ll put your name on my [ITEM OF CLOTHING/NAILS] baby, I came to you for help because I thought you were someone I could trust 🥺'},
+  ]},
+  {id:'S24',tag:'C',title:'Custom push (2wk+ sub)',beats:[
+    {n:1,text:'⚠️ FOR FREQUENT BUYER + 2 WEEKS SUBBED'},
+    {n:2,text:'Essentially baby your surprise is something I have been thinking of giving you for a while now... I want to do a full custom for you which normally is 500 but I\'m going to do it for 200 because I can see us getting on and I do not want to take the mick ❤'},
+    {n:3,text:'[IF THEY DON\'T BUY AT 200] …but I know that\'s a lot of money and to be honest, the past couple of days has been nice being able to speak to you so frequently, I think I have developed a bit of a soft spot for you 🥰'},
+    {n:4,text:'PUT CUSTOM INFO INTO DISCORD + PIN TIP & REQUEST'},
+  ]},
+  {id:'S25',tag:'C',title:'Double custom tip',beats:[
+    {n:1,text:'Babe I would love to do that for you 😫 I will get it done as quickly as possible 🙈 If you double the tip I\'ll do your custom instead of going out later!! I\'ll add an extra freaky surprise in there 😈'},
+    {n:2,text:'You are so silly babe 🙈 You know that double of 100 isn\'t 100 it\'s 200 😘 I can\'t wait to do this for you I\'m so excited 😜'},
+  ]},
+  {id:'S26',tag:'Q',title:'High ticket PPV',beats:[
+    {n:1,text:'I do have a few things you and no one else has seen before that I have been keeping hidden, do you think you would be ready for them 🙈'},
+    {n:2,text:'Are you sure because they are quite intimate I am not sure if you are ready to see me like that yet 😅'},
+    {n:3,text:'Babe I do hold these close to my chest, they are my little secret — the only other person who has seen these is my best friend. I am really trusting you right now, can I trust you?'},
+    {n:4,text:'[$100 PPV] Here is it baby, the special videos I\'ve been keeping secret for so long, I am nervous for you to see me like this 🙈'},
+    {n:5,text:'[NOT BOUGHT] These videos are extra special, they took me so long to make and I knew you would be the one for them. It will just bring me so much closer to you my baby 💞'},
+  ]},
+  {id:'S27',tag:'R',title:'Dick ratings',beats:[
+    {n:1,text:'Oh are we moving that fast, I do like a man who knows what he wants 😏 Would love to rate that dick baby, if you show me it right now with a 15 tip then I will give you a VERY detailed rating — no one has got a 10/10 before so do not blame me if you get less 🥵'},
+    {n:2,text:'[NOT TIPPED] Let\'s do this — if you tip me 10 rn baby I will give you the most detailed and honest rating you have ever had, I think its worth knowing what people really think 😉'},
+    {n:3,text:'[RATING — see script for full examples by type]'},
+    {n:4,text:'[TIPPED AGAIN] If you tip me another 85 baby I will do a video custom of your dick right now, I won\'t look at it until I am recording I am excited to see my surprise 😍'},
+    {n:5,text:'PUT CUSTOM INFO INTO WHATSAPP + PIN TIP & REQUEST'},
+  ]},
+  {id:'S28',tag:'C',title:'Double A tip',beats:[
+    {n:1,text:'Baby if you do double the tip I will do something I have never done for anyone before for you. It\'s something I have been wanting to try for a VERY long time — if you don\'t cum by just looking at me doing this I will be shocked 😈'},
+    {n:2,text:'[WHAT IS IT?] This is something that I am just going to have to show you baby, it takes a while to do it too so the video you\'ll get will be like our own small movie 🙈 I have been waiting for the right person and you are the right person ❤'},
+  ]},
+  {id:'S29',tag:'Q',title:'Dare 2',beats:[
+    {n:1,text:'You know I love to play games… I was thinking lets play truth or dare, you can go first and ask me 😁'},
+    {n:2,text:'[PLAY ONE ROUND THEN CONTINUE]'},
+    {n:3,text:'[DARE] I want you to take off all your clothes then lay down and let your hand wonder on to your dick baby, I want you to slide your hand up and down making your cock hard for me okay?'},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+    {n:7,explicit:true},
+  ]},
+  {id:'S30',tag:'Q',title:'Custom push (new sub +$100)',beats:[
+    {n:1,text:'⚠️ FOR NEW SUB AFTER REACHING +$100 PPVs'},
+    {n:2,text:'You make me feel a different way! Ugh you are such a breath of fresh air on here!!! I have a surprise for making me feel so good! Ready to hear what it is?'},
+    {n:3,text:'[OPTIONAL DELAY] Sorry its taking me ages I want to make sure I am writing it out right... quite nervous to send this 🌹'},
+    {n:4,text:'[NAME] the thing I want to do for you is my first-ever custom with you. I know my other only fans friends charge 500 for a full custom but I will do it for 200 because I can see us getting on 😉'},
+    {n:5,text:'[YES] Thank you NAME — why don\'t you begin by writing out exactly what you want me to do in the full custom. So excited to make this hot for you! 😍'},
+  ]},
+  {id:'S31',tag:'F',title:'Sex by the pool',beats:[
+    {n:1,text:'How about I set the scene for us, would you like that? 🤭'},
+    {n:2,text:'We are home alone and you see me walking to the pool with just a towel over me through the window. You decide to come outside but when you come out I drop my towel and I am naked underneath 🥵 I tell you to join me as I walk down the steps of the pool. Do you get naked and jump in to me?'},
+    {n:3,explicit:true},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+  ]},
+  {id:'S32',tag:'R',title:'Random buy',beats:[
+    {n:1,explicit:true},
+    {n:2,explicit:true},
+    {n:3,text:'Can you imagine what it would feel like to have the tip of your dick rubbing against my clit making me moan louder and louder the faster you get 🥵 When it\'s wet enough you then slide the tip in between my legs and push it in deeply — are you going soft or hard?'},
+    {n:4,text:'You need to make your dick nice and sloppy for me, tell me when you have… is it wet?'},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+    {n:7,explicit:true},
+  ]},
+  {id:'S33',tag:'F',title:'Doing yoga',beats:[
+    {n:1,text:'Would you like if I set the scene I have a little fantasy you might enjoy 😊'},
+    {n:2,text:'Now I need you to do some things for me first okay?'},
+    {n:3,text:'I want you to make sure you are not near anyone, you are in a place no one can see or hear you — make sure you lock the door if you can and then I need you to get naked for me, tell me when you have done all of it 😍'},
+    {n:4,text:'Now I want you to listen to me closely and pay attention to every word I say okay? Things are about to get very hot very fast…'},
+    {n:5,text:'Begin to use your hands to slide your cock out of what you are wearing, wet your right hand and wrap your hand tightly around the tip gently pushing your cock through your hand as you close your eyes and imagine it is me 😛'},
+    {n:6,explicit:true},
+    {n:7,explicit:true},
+    {n:8,text:'[💸 PPV push moment]'},
+  ]},
+  {id:'S34',tag:'C',title:'Custom request 3',beats:[
+    {n:1,text:'fuck it babe do you just want me to do a custom for you? Because let\'s be honest you aren\'t interested in this prerecorded content are you 😈 tell me what you want me to do for you and tip me 200 — I have toys and gags too so don\'t be shy 👀 I can\'t wait to be moaning your name [NAME]'},
+    {n:2,text:'[TIP RECEIVED] Thank You! I don\'t want to stop there — if you do double the tip I will do something unique that I don\'t think any other girl would ever do for just us 🥺 I can leave it as a surprise if you trust me.'},
+    {n:3,text:'[DOUBLED TIP] Thank you so much for trusting me babe you won\'t regret it… I knew you were the right person! Just so you know I trust you too 😁'},
+    {n:4,text:'[WHAT IS IT?] I want to do some up close personal shots and shots of all my body with my face naked too, something with your name all over my body so I can feel like you own me. Are you ready to take this leap with me [NAME]?'},
+  ]},
+  {id:'S35',tag:'R',title:'Response to just wanting cash',beats:[
+    {n:1,text:'well I don\'t really see it that way — I get that a lot of girls are on here strictly for money and to be honest that\'s what I started off wanting but now it\'s been a year my priorities have massively changed. The video chat is something which isn\'t sexual like buying content so it shows me that you take me seriously and gives me a proper chance to get to know you 💕'},
+  ]},
+  {id:'S36',tag:'F',title:'Road head',beats:[
+    {n:1,text:'I like to play into my fantasies sometimes I do have one in mind that you might like to hear… ready for me to set the scene?'},
+    {n:2,text:'It\'s been a long day of work you finally finish and you are excited, because you know that means you can come and pick me up 😊 You come to collect me so we can go on our date, but we don\'t even make it to dinner before you get distracted — you pull over under a bridge so no one can see us. Do you want to hear how it continues…'},
+    {n:3,explicit:true},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+    {n:7,explicit:true},
+  ]},
+  {id:'S37',tag:'R',title:'I have no money',beats:[
+    {n:1,text:'How come baby, are you sure you don\'t and you aren\'t tricking me?'},
+    {n:2,text:'I thought you wanted me, I was beginning to feel something building in between us. I have to say I am a little disappointed.'},
+    {n:3,text:'[DOESN\'T BUY] I was serious about us — really thought we were going to kick things off. Do you just not actually like me? I just feel like you would do anything for me if you were serious.'},
+    {n:4,text:'[STILL DOESN\'T BUY] You have let me down, I really hope you make it up to me soon.'},
+    {n:5,text:'[STILL DOESN\'T BUY] Just as a little treat I am going to send it for a little less but just this once, I really hope I don\'t have to do this again 💕'},
+  ]},
+  {id:'S38',tag:'R',title:'Intro rapport',beats:[
+    {n:1,text:'Hello [NAME], where did you find me?'},
+    {n:2,text:'Ohhh did you like what you saw on there? 😁'},
+    {n:3,text:'Well then I have a question, did I turn you on?'},
+    {n:4,text:'You know I can already tell we are going to get on — you seem like my kind of style! I want to get to know you and what you like, maybe even your kinks 😁 Do you have a naughty nickname you like?'},
+    {n:5,text:'Well can I tell you something [NAME]… → [GO TO S1]'},
+  ]},
+  {id:'S39',tag:'C',title:'Generic custom',beats:[
+    {n:1,text:'Why don\'t you tell me exactly what you want to see me do and we can make it happen, do not miss out any details — the more the better 😘'},
+    {n:2,text:'[NORMAL] That sounds hot 🥵 Normally I would ask for a tip of 500 but as a treat to us both I will do it for 200 right now sweetie… I would put it straight into action! 🥹'},
+    {n:3,text:'[AI CHATTERS] That sounds hot 🥵 Normally I would ask for a tip of 1000 but as a treat I will do it for 400 right now sweetie… ready when you are 🥹'},
+  ]},
+  {id:'S40',tag:'F',title:'Rough sex / sucking / fucking',beats:[
+    {n:1,explicit:true},
+    {n:2,explicit:true},
+    {n:3,explicit:true},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+  ]},
+  {id:'S41',tag:'F',title:'Bucket list / fantasy',beats:[
+    {n:1,text:'There is something I should tell you… 💋'},
+    {n:2,text:'I want to tick some things off my bucket list, I wonder if you could help me with one of them…. 😚 Up for it?'},
+    {n:3,text:'I want to explore as much of the world as possible and you know... I do have a naughtier side that most do not get to see — I have ALWAYS wanted to have sex with a view... what\'s a better view than the Grand Canyon!! Would you bend me over while the sun rises?'},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+    {n:6,text:'[💸 PPV push moment]'},
+  ]},
+  {id:'S42',tag:'F',title:'Dom / submissive',beats:[
+    {n:1,text:'Lets put your loyalty to the test. If you are my good boy you best be prepared to do as I say… nothing more, nothing less! Can you do that for me pet? 😈'},
+    {n:2,text:'Your first order is to get naked and on your knees for me! Show me if you are feeling brave. Tell me when its done and do not keep me waiting I am impatient!!'},
+    {n:3,text:'Aren\'t you a good boy. Now I like it when you are touching yourself begging to see me naked. That cock needs to stay hard but not cum until I give you permission 😇'},
+    {n:4,text:'[💸 Beg for me more… beg and show me how dedicated you are to your goddess, tip me and I will get you to do your first trick 😈 The bigger my offering the more your goddess will do for you]'},
+    {n:5,text:'[TIP 15+] Good boy! Now touch yourself looking at my naked body…'},
+  ]},
+  {id:'S43',tag:'Q',title:'JOI: obey me or be ignored',beats:[
+    {n:1,text:'Are you going to do everything I say nothing less and nothing more... [NAME]?'},
+    {n:2,text:'Put your hands behind your back. You\'re here to worship, not to touch yourself... look at my legs wrapped up, the ones you fantasize about. I want your eyes locked on me, mouth shut, hands still... you get nothing unless you earn it 😉'},
+    {n:3,text:'You can stroke, slowly, one finger and two fingers only... Stroke only when I lift my foot, if I put it down you STOP! Obedience keeps you talking to me, disobedience gets you silenced, understood?'},
+    {n:4,text:'Now faster, but to the rhythm I give you... stroke then stop. Stroke then STOP! I want you right at the edge'},
+    {n:5,text:'You\'re so close aren\'t you... well DONT CUM because I do not want you to. You cum when you are allowed — here is your final test, how worthy are you really...'},
+    {n:6,text:'[💸 PPV push]'},
+    {n:7,text:'[CUM OR BREAK FINISHER] Did you cum without my permission? Then do not expect a reply — go clean up and think about what you have done… I\'ll be ready for a notification showing you made it up to me, until then loser...'},
+  ]},
+  {id:'S44',tag:'F',title:'Gaming / head / sex',beats:[
+    {n:1,text:'You know I have a wild imagination 😚 I have been thinking about how I would really please your body, I think you\'re going to love what I have in mind, want to hear? 😊'},
+    {n:2,text:'Make sure you are alone, I want to make sure that you aren\'t near anyone... things are about to get hot really quick. I need you to do something for me too.. can you get it all wet and slippery for me so it really feels like its in me.. done?'},
+    {n:3,text:'Good now lie back imagine you are playing your favourite game and you hear your pants zip drop. You look down to see my pretty little face looking up at you under your desk 😈 Ready for more?'},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+    {n:6,explicit:true},
+  ]},
+  {id:'S45',tag:'C',title:'Brooke tits method',beats:[
+    {n:1,text:'Can I be honest about something before we take anything any further, would love to get it off of my chest…'},
+    {n:2,text:'I really don\'t have that much experience… sorry if that disappoints you but if I am being honest with you I have only ever been with one man before, is that okay?'},
+    {n:3,text:'As soon as I turned 18 and started seeing my friends more I met new people and realised he was mistreating me. Now I am trying to build my self confidence up, I still haven\'t even been brave enough to take my bra off on here…'},
+    {n:4,text:'You seem to be the nicest person I have met on here yet, I like you… you are nice right? not just putting it on ;)'},
+    {n:5,text:'You really are by far the nicest person I have met on here, I could trust you if I showed you right? I have been waiting for the chance, you wouldn\'t be mean and show people? You would be the second man to see them ever 💸'},
+    {n:6,text:'[OPTIONAL] You really like them??!! can I ask you to do something, I haven\'t seen many umm... cocks before, would you show me? I wonder if it would make me wet 💸'},
+  ]},
+  {id:'S46',tag:'F',title:'Tit job / titty fuck',beats:[
+    {n:1,text:'Do you like the idea of me pushing my boobs in your face as much I do, teasing you as I keep eye contact making your cock rise 👀'},
+    {n:2,text:'Would love to take charge and tell you what I can do with them — things are about to get hot, sticky and messy are you up to the challenge?'},
+    {n:3,text:'I want you to imagine me crawling up to you putting my hands either side of your waist and holding onto your pants slowly pulling them down to watch your hard cock flop out 😍 Ready for what happens next…'},
+    {n:4,explicit:true},
+    {n:5,explicit:true},
+    {n:6,text:'[💸 PPV push moment]'},
+  ]},
+  {id:'S50',tag:'R',title:'Gaslighting — spent too much',beats:['Emotional reframe','Vulnerability','Close']},
+  {id:'S51',tag:'F',title:'Foot job JOI',beats:['Instruction opener','Stop hands','Obedience test','Build','Edge','Reward','Final challenge']},
+];
+const LISTINGS=[
+  {id:'L1',label:'Stumbled upon your chat',text:'Hey [NAME] long time no see, I was just scrolling and I stumbled upon your chat.. and I just remembered how much fun we used to have..'},
+  {id:'L2',label:'Notice your absence',text:'Ohh [NAME], how can I not notice your absence.. one day we had all that good time and just like that boom… you disappeared.. what happened?'},
+  {id:'L3',label:'Cheer you up',text:'Everything alright [NAME]? You seem quiet.. let me cheer you up a bit.. yeah?'},
+  {id:'L4',label:'Missing us',text:"I have been missing us [NAME].. I re-check our chats to see if you replied back.. wish you could give me a sign you're still there"},
+  {id:'L5',label:'Are you online?',text:'Hey [NAME].. are you online? I was just about to jump in the shower and thought of you.. would you want to keep me company?'},
+  {id:'L6',label:'Something reminded me',text:"[NAME]! Something just reminded me of you and now I can't stop thinking about our last chat.. are you around?"},
+  {id:'L7',label:'Been a minute',text:"It's been a minute [NAME].. I hope you're okay. I miss our energy together, where have you been hiding?"},
+  {id:'L8',label:'Thinking of you',text:"Random but I was thinking of you today [NAME].. hope you're doing good. You still around?"},
+];
+let models=[
+  {id:'1',name:'Sophia',emoji:'💜',tone:'Flirty, warm, girl-next-door. Always ends messages with a question. Uses ellipses a lot..'},
+  {id:'2',name:'Jade',emoji:'💚',tone:'Confident, teasing, slightly dominant. Short punchy messages. Rarely uses emojis.'},
+  {id:'3',name:'Riley',emoji:'🩷',tone:'Sweet, innocent, curious vibe. Builds emotional connection first. Very fan-focused.'},
+];
+const EMOJIS=['💜','💚','🩷','🖤','🤍','💛','🧡','❤️','💙','🩵'];
+const TAG_LABELS={F:'Fantasy',Q:'Question',R:'Response',C:'Custom'};
+const SUG_LABELS=['Playful','Warm','Curious'];
+const SUG_COLORS=['var(--accent)','var(--teal)','var(--amber)'];
+const GOALS={
+  engage:'Keep the conversation going naturally. Match their energy. Always end with a question.',
+  connect:'Build emotional connection. Make them feel seen and special. Personal and warm.',
+  warm:'Fan has been quiet. Re-engage gently. Make them feel missed and welcome.',
+  upsell:'Build desire naturally. Lead toward premium content without hard selling.'
+};
+let tagFilter='ALL',activeScript=null,activeBeat=0,selectedListing=null,editingModelId=null,selectedEmoji='💜';
+
+function show(p){
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('show'));
+  document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
+  document.getElementById('panel-'+p).classList.add('show');
+  document.getElementById('nb-'+p).classList.add('active');
+  if(p==='settings'){document.getElementById('groq-key-input').value=localStorage.getItem('groq_key')||'';}
+}
+function saveApiKey(){
+  localStorage.setItem('groq_key',document.getElementById('groq-key-input').value.trim());
+  const s=document.getElementById('key-saved');s.style.display='inline';setTimeout(()=>s.style.display='none',2000);
+  checkApiKey();
+}
+function checkApiKey(){
+  const w=document.getElementById('api-warn');
+  if(w)w.style.display=localStorage.getItem('groq_key')?'none':'flex';
+}
+function updateSuggestTone(){
+  const m=models.find(x=>x.name===document.getElementById('s-model').value)||models[0];
+  if(m)document.getElementById('s-tone-text').textContent=m.tone;
+}
+function updateScriptBeat(){
+  const sid=document.getElementById('s-script').value;
+  const bb=document.getElementById('s-beat-box');
+  if(!sid){bb.style.display='none';return;}
+  const s=SCRIPTS.find(x=>x.id===sid);
+  if(!s){bb.style.display='none';return;}
+  bb.style.display='block';
+  document.getElementById('s-beat').innerHTML=s.beats.map((b,i)=>`<option value="${i}">${i+1}. ${b}</option>`).join('');
+}
+async function getSuggestions(){
+  const key=localStorage.getItem('groq_key')||'';
+  if(!key){show('settings');return;}
+  const msg=document.getElementById('fan-msg').value.trim();
+  if(!msg){document.getElementById('suggestions-area').innerHTML='<div style="color:var(--text3);padding:6px 2px;font-size:13px">Paste the fan\'s message first.</div>';return;}
+  const fanName=document.getElementById('s-fan-name').value.trim()||'the fan';
+  const mp=models.find(x=>x.name===document.getElementById('s-model').value)||models[0];
+  const sid=document.getElementById('s-script').value;
+  const script=SCRIPTS.find(x=>x.id===sid);
+  const beat=script?script.beats[parseInt(document.getElementById('s-beat').value||'0')]:'';
+  const goal=document.getElementById('s-goal').value;
+  const area=document.getElementById('suggestions-area');
+  area.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;display:flex;align-items:center;color:var(--text3);font-size:13px"><span class="spinner"></span>Generating suggestions...</div>`;
+  const sys=`You are a reply coach for an OnlyFans chatter. Help write engaging, natural messages to fans on behalf of creators.
+Creator: ${mp.name} | Tone: ${mp.tone}
+Fan name: ${fanName}${script?`\nScript: ${script.id} — ${script.title}\nCurrent beat: "${beat}"`:''} 
+Goal: ${GOALS[goal]}
+Rules: Write in creator's voice. Natural, never scripted. End with a question. Fan name occasionally. Short-medium length. Tasteful and flirty — not explicit. Return exactly 3 options numbered 1. 2. 3. No extra commentary.`;
+  try{
+    const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`},body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:600,messages:[{role:'system',content:sys},{role:'user',content:`Fan sent: "${msg}"\n\nGive me 3 reply options.`}]})});
+    if(!res.ok){const e=await res.json();throw new Error(e.error?.message||'API error '+res.status);}
+    const data=await res.json();
+    const text=data.choices[0].message.content.trim();
+    const sugs=text.split('\n').filter(l=>l.trim()&&/^[1-3][\.\)]/.test(l.trim())).map(l=>l.replace(/^[1-3][\.\)]\s*/,'').trim()).filter(Boolean);
+    if(!sugs.length)throw new Error('No suggestions returned — try again');
+    area.innerHTML='';
+    sugs.forEach((s,i)=>{
+      const d=document.createElement('div');d.className='sug-card';
+      d.innerHTML=`<div class="sug-label" style="color:${SUG_COLORS[i]}">${SUG_LABELS[i]||'Option '+(i+1)}</div><div class="sug-text">${s}</div><div style="display:flex;gap:6px"><button class="btn btn-soft" style="flex:1;justify-content:center" onclick="copySug(this,'${encodeURIComponent(s)}')"><svg viewBox="0 0 24 24"><path d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/></svg> Copy</button></div>`;
+      area.appendChild(d);
+    });
+  }catch(err){
+    area.innerHTML=`<div style="background:var(--red-bg);border:1px solid rgba(212,112,112,0.3);border-radius:var(--r);padding:14px;color:var(--red);font-size:13px">${err.message}</div>`;
+  }
+}
+function copySug(btn,enc){
+  navigator.clipboard.writeText(decodeURIComponent(enc)).then(()=>{
+    const o=btn.innerHTML;btn.innerHTML='✓ Copied!';btn.className='btn btn-success';
+    setTimeout(()=>{btn.innerHTML=o;btn.className='btn btn-soft';},1500);
+  });
+}
+function setTagFilter(t){
+  tagFilter=t;
+  ['ALL','F','Q','R','C'].forEach(x=>document.getElementById('tf-'+x).className='btn'+(x===t?' btn-soft':''));
+  renderScripts();
+}
+function filterScripts(){renderScripts();}
+function renderScripts(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  const grid=document.getElementById('script-grid');
+  const filtered=SCRIPTS.filter(s=>(tagFilter==='ALL'||s.tag===tagFilter)&&(s.title.toLowerCase().includes(q)||s.id.toLowerCase().includes(q)));
+  grid.innerHTML='';
+  filtered.forEach(s=>{
+    const d=document.createElement('div');d.className='card';d.style.cursor='default';
+    d.innerHTML=`<div style="display:flex;align-items:center;gap:6px;margin-bottom:7px"><span class="tag tag-${s.tag}">${s.tag} — ${TAG_LABELS[s.tag]}</span><span style="font-size:10px;color:var(--text3);margin-left:auto">${s.id}</span></div><div style="font-weight:500;margin-bottom:3px">${s.title}</div><div style="font-size:11px;color:var(--text3);margin-bottom:11px">${s.beats.length} beats</div><button class="btn btn-soft" style="width:100%;justify-content:center" onclick="runScript('${s.id}')"><svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"/></svg> Run script</button>`;
+    grid.appendChild(d);
+  });
+  if(!filtered.length)grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--text3)">No scripts match</div>';
+}
+function runScript(id){activeScript=SCRIPTS.find(s=>s.id===id);activeBeat=0;renderTrackerList();renderTrackerContent();show('tracker');}
+function populateTrackerModel(){
+  document.getElementById('t-model').innerHTML=models.map(m=>`<option value="${m.name}">${m.emoji} ${m.name}</option>`).join('');
+  updateTrackerTone();
+}
+function updateTrackerTone(){
+  const m=models.find(x=>x.name===document.getElementById('t-model').value)||models[0];
+  if(m)document.getElementById('t-tone-box').innerHTML=`<span style="color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:0.05em;font-weight:600;margin-right:8px">Tone</span>${m.tone}`;
+}
+function renderTrackerList(){
+  const list=document.getElementById('tracker-list');list.innerHTML='';
+  SCRIPTS.forEach(s=>{
+    const d=document.createElement('div');
+    d.className='t-item'+(activeScript?.id===s.id?' active':'');
+    d.innerHTML=`<div style="display:flex;gap:4px;margin-bottom:2px"><span class="tag tag-${s.tag}" style="font-size:9px">${s.tag}</span><span style="font-size:10px;color:var(--text3);align-self:center">${s.id}</span></div><div style="font-size:11.5px;color:${activeScript?.id===s.id?'var(--accent)':'var(--text2)'};font-weight:${activeScript?.id===s.id?500:400};line-height:1.4">${s.title}</div>`;
+    d.onclick=()=>{activeScript=s;activeBeat=0;renderTrackerList();renderTrackerContent();};
+    list.appendChild(d);
+  });
+}
+function renderTrackerContent(){
+  updateTrackerTone();
+  const c=document.getElementById('tracker-content');
+  if(!activeScript){c.innerHTML='<div style="text-align:center;padding:48px 24px;color:var(--text3);background:var(--surface);border-radius:var(--r);border:1px dashed var(--border)">← Pick a script from the left to begin</div>';return;}
+  const prog=Math.round(((activeBeat+1)/activeScript.beats.length)*100);
+  const beatsHTML=activeScript.beats.map((b,i)=>{
+    const done=i<activeBeat,cur=i===activeBeat;
+    return`<div class="beat-row${cur?' cur':''}" onclick="jumpBeat(${i})"><div class="beat-dot" style="background:${done?'var(--green-bg)':cur?'var(--accent)':'var(--surface3)'};color:${done?'var(--green)':cur?'#fff':'var(--text3)'}">${done?'✓':i+1}</div><span style="font-size:13px;color:${cur?'var(--accent)':done?'var(--text3)':'var(--text2)'};text-decoration:${done?'line-through':'none'}">${b}</span></div>`;
+  }).join('');
+  c.innerHTML=`
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span class="tag tag-${activeScript.tag}">${activeScript.tag} — ${TAG_LABELS[activeScript.tag]}</span>
+      <span style="font-weight:500">${activeScript.id}: ${activeScript.title}</span>
+      <span style="margin-left:auto;font-size:11px;color:var(--text3)">${activeBeat+1} / ${activeScript.beats.length}</span>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" style="width:${prog}%"></div></div>
+    <div class="cur-beat">
+      <div class="sec-label" style="color:var(--accent)">Current beat</div>
+      <div style="font-size:17px;color:var(--text);line-height:1.5">${activeBeat+1}. ${activeScript.beats[activeBeat]}</div>
+    </div>
+    <div style="display:flex;gap:7px;margin-bottom:13px">
+      <button class="btn" ${activeBeat===0?'disabled style="opacity:0.35;cursor:not-allowed"':''} onclick="jumpBeat(${activeBeat-1})">← Prev</button>
+      <button class="btn" style="flex:1;justify-content:center" id="cbb" onclick="copyBeat(this)">
+        <svg viewBox="0 0 24 24"><path d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/></svg>
+        Copy beat
+      </button>
+      <button class="btn btn-soft" ${activeBeat===activeScript.beats.length-1?'disabled style="opacity:0.35;cursor:not-allowed"':''} onclick="jumpBeat(${activeBeat+1})">Next →</button>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:12px">
+      <div style="padding:8px 14px;border-bottom:1px solid var(--border);font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;font-weight:600">All beats</div>
+      ${beatsHTML}
+    </div>
+    <div class="sec-label">Session notes</div>
+    <textarea placeholder="e.g. fan responsive, into fantasy, mentioned gym..." rows="3" style="resize:vertical"></textarea>`;
+}
+function jumpBeat(i){activeBeat=i;renderTrackerContent();}
+function copyBeat(btn){
+  if(!activeScript)return;
+  navigator.clipboard.writeText(activeScript.beats[activeBeat]).then(()=>{
+    const o=btn.innerHTML;btn.innerHTML='✓ Copied!';btn.className='btn btn-success';
+    setTimeout(()=>{btn.innerHTML=o;btn.className='btn';},1500);
+  });
+}
+function renderListings(){
+  const name=document.getElementById('listing-name').value;
+  const list=document.getElementById('listing-list');list.innerHTML='';
+  LISTINGS.forEach(t=>{
+    const preview=name?t.text.replace(/\[NAME\]/g,name):t.text;
+    const isSel=selectedListing?.id===t.id;
+    const d=document.createElement('div');d.className='card clickable'+(isSel?' sel':'');
+    const display=name?preview:t.text.replace(/\[NAME\]/g,'<strong style="color:var(--accent)">[NAME]</strong>');
+    d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:10px;font-weight:600;color:${isSel?'var(--accent)':'var(--text3)'};text-transform:uppercase;letter-spacing:0.05em">${t.label}</span><button class="btn" style="padding:3px 9px;font-size:11px" onclick="event.stopPropagation();qCopy(this,'${encodeURIComponent(preview)}')">Copy</button></div><div style="font-size:13.5px;color:var(--text2);line-height:1.7">${display}</div>`;
+    d.onclick=()=>{selectedListing=t;renderListings();document.getElementById('listing-editor').style.display='block';document.getElementById('editor-label').textContent=t.label;document.getElementById('editor-text').value=preview;};
+    list.appendChild(d);
+  });
+}
+function qCopy(btn,enc){
+  navigator.clipboard.writeText(decodeURIComponent(enc)).then(()=>{
+    const o=btn.innerHTML;btn.innerHTML='✓';btn.className='btn btn-success';
+    setTimeout(()=>{btn.innerHTML=o;btn.className='btn';},1500);
+  });
+}
+function updateListingName(){
+  const n=document.getElementById('listing-name').value;
+  document.getElementById('name-ok').style.display=n?'inline':'none';
+  if(selectedListing)document.getElementById('editor-text').value=selectedListing.text.replace(/\[NAME\]/g,n||'[NAME]');
+  renderListings();
+}
+function copyEditor(){
+  navigator.clipboard.writeText(document.getElementById('editor-text').value).then(()=>{
+    const btn=event.target.closest('button');const o=btn.innerHTML;
+    btn.innerHTML='✓ Copied!';btn.className='btn btn-success';
+    setTimeout(()=>{btn.innerHTML=o;btn.className='btn btn-soft';},1500);
+  });
+}
+function resetEditor(){
+  if(selectedListing){const n=document.getElementById('listing-name').value;document.getElementById('editor-text').value=selectedListing.text.replace(/\[NAME\]/g,n||'[NAME]');}
+}
+function populateSuggestModel(){
+  document.getElementById('s-model').innerHTML=models.map(m=>`<option value="${m.name}">${m.emoji} ${m.name}</option>`).join('');
+  updateSuggestTone();
+}
+function populateScriptDropdown(){
+  document.getElementById('s-script').innerHTML='<option value="">None selected</option>'+SCRIPTS.map(s=>`<option value="${s.id}">${s.id}: ${s.title}</option>`).join('');
+}
+function renderModels(){
+  const list=document.getElementById('models-list');list.innerHTML='';
+  if(!models.length){list.innerHTML='<div class="card" style="cursor:default;text-align:center;padding:48px;color:var(--text3)">No models yet — add one.</div>';return;}
+  models.forEach(m=>{
+    const d=document.createElement('div');d.className='card';d.style.cursor='default';
+    d.innerHTML=`<div style="display:flex;align-items:flex-start;gap:14px"><div style="width:44px;height:44px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;border:1px solid var(--border)">${m.emoji}</div><div style="flex:1"><div style="font-weight:500;font-size:14.5px;margin-bottom:4px">${m.name}</div><div style="font-size:12.5px;color:var(--text2);line-height:1.65">${m.tone||'<span style="font-style:italic;color:var(--text3)">No tone notes</span>'}</div></div><div style="display:flex;gap:6px;flex-shrink:0"><button class="btn" onclick="editModel('${m.id}')"><svg viewBox="0 0 24 24"><path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg></button><button class="btn btn-danger" onclick="deleteModel('${m.id}')"><svg viewBox="0 0 24 24"><path d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg></button></div></div>`;
+    list.appendChild(d);
+  });
+  populateSuggestModel();populateTrackerModel();
+}
+function showAddModel(){
+  editingModelId=null;selectedEmoji='💜';
+  document.getElementById('model-editor-title').textContent='Add model';
+  document.getElementById('model-name-input').value='';
+  document.getElementById('model-tone-input').value='';
+  renderEmojiPicker();document.getElementById('model-editor').style.display='block';
+}
+function editModel(id){
+  const m=models.find(x=>x.id===id);if(!m)return;
+  editingModelId=id;selectedEmoji=m.emoji;
+  document.getElementById('model-editor-title').textContent='Edit model';
+  document.getElementById('model-name-input').value=m.name;
+  document.getElementById('model-tone-input').value=m.tone;
+  renderEmojiPicker();document.getElementById('model-editor').style.display='block';
+}
+function deleteModel(id){models=models.filter(m=>m.id!==id);renderModels();}
+function renderEmojiPicker(){
+  document.getElementById('emoji-picker').innerHTML=EMOJIS.map(em=>`<button class="emoji-btn${em===selectedEmoji?' sel':''}" onclick="pickEmoji('${em}')">${em}</button>`).join('');
+}
+function pickEmoji(em){selectedEmoji=em;renderEmojiPicker();}
+function saveModel(){
+  const name=document.getElementById('model-name-input').value.trim();
+  const tone=document.getElementById('model-tone-input').value.trim();
+  if(!name)return;
+  if(editingModelId)models=models.map(m=>m.id===editingModelId?{...m,name,emoji:selectedEmoji,tone}:m);
+  else models.push({id:Date.now().toString(),name,emoji:selectedEmoji,tone});
+  closeModelEditor();renderModels();
+}
+function closeModelEditor(){document.getElementById('model-editor').style.display='none';editingModelId=null;}
+
+renderScripts();renderTrackerList();renderListings();renderModels();
+populateSuggestModel();populateTrackerModel();populateScriptDropdown();checkApiKey();
+</script>
+</body>
+</html>
