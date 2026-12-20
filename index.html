@@ -7,7 +7,11 @@
 <meta name="theme-color" content="#0d1524">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Logbook</title>
+<title>Shabs logbook</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="Logbook">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
@@ -32,11 +36,21 @@ a{color:inherit}
 
 /* lock */
 #lock{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:24px}
-#lock form{width:100%;max-width:340px}
+#lock form{width:100%;max-width:340px;text-align:center}
 #lock h1{margin:0;font-size:46px;line-height:.95;font-weight:800;font-stretch:66%}
+.emblem{width:190px;margin:0 auto 14px}
+.emblem svg{display:block;width:100%;height:auto}
+.emblem.beat{animation:beat .7s ease-out}
+@keyframes beat{0%{transform:scale(1)}30%{transform:scale(1.14)}55%{transform:scale(.96)}78%{transform:scale(1.05)}100%{transform:scale(1)}}
+#lockform.shake{animation:shake .38s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.brandrow{align-items:center;margin-bottom:10px}
+.brandrow .mini{width:84px;flex:none;margin-left:-6px}
+.brandrow .mini svg{display:block;width:100%;height:auto}
+.tip{margin:30px var(--pad) 0;padding:12px 14px;border:1px dashed var(--rule2);border-radius:12px;color:var(--ink2);font-size:14.5px}
 #lock p{color:var(--ink2);margin:10px 0 26px}
-#pw{width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--rule2);background:var(--panel);font-size:17px}
-.remember{display:flex;gap:10px;align-items:center;margin:14px 0 18px;color:var(--ink2);font-size:15px}
+#pw{width:100%;text-align:center;padding:14px 16px;border-radius:12px;border:1px solid var(--rule2);background:var(--panel);font-size:17px}
+.remember{display:flex;gap:10px;align-items:center;justify-content:center;margin:14px 0 18px;color:var(--ink2);font-size:15px}
 .remember input{width:20px;height:20px;accent-color:var(--sweet)}
 .primary{width:100%;padding:14px;border:0;border-radius:12px;background:var(--ink);color:var(--night);font-weight:700;font-size:17px;cursor:pointer}
 .primary:disabled{opacity:.6}
@@ -198,7 +212,7 @@ mark{background:#ffd666;color:#0d1524;border-radius:3px;padding:0 1px}
 @media (hover:hover){#vnav{display:flex;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);gap:10px;z-index:51}
  #vnav button{width:48px;height:40px;border-radius:10px;border:0;background:rgba(255,255,255,.16);cursor:pointer;font-size:18px}}
 #toast{position:fixed;left:50%;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 16px);transform:translateX(-50%);background:var(--ink);color:var(--night);padding:8px 16px;border-radius:999px;font-size:14.5px;font-weight:700;z-index:60}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.emblem.beat,#lockform.shake{animation:none}}
 @media (min-width:700px){.pgrid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
@@ -206,6 +220,10 @@ mark{background:#ffd666;color:#0d1524;border-radius:3px;padding:0 1px}
 
 <div id="lock">
   <form id="lockform" autocomplete="off">
+    <div class="emblem" id="emblem"><svg viewBox="0 0 200 118"  role="img" aria-label="J and S" xmlns="http://www.w3.org/2000/svg">
+<g transform="translate(14 14) rotate(-9 50 46)"><path d="M50 90 C22 70 3 52 3 30 C3 14 15 3 30 3 C39.5 3 46.5 8 50 15.5 C53.5 8 60.5 3 70 3 C85 3 97 14 97 30 C97 52 78 70 50 90 Z" fill="#3d84f2"/><path d="M45.0 64.0Q37.114285714285714 64.0 32.91428571428571 60.51428571428572Q28.714285714285715 57.02857142857143 28.714285714285715 49.65714285714286V49.142857142857146H40.542857142857144V49.6Q40.542857142857144 52.28571428571429 41.542857142857144 53.42857142857143Q42.542857142857144 54.57142857142858 44.6 54.57142857142858Q46.65714285714286 54.57142857142858 47.65714285714286 53.42857142857143Q48.65714285714286 52.28571428571429 48.65714285714286 49.6V24.000000000000007H61.28571428571429V49.65714285714286Q61.28571428571429 57.02857142857143 57.08571428571429 60.51428571428572Q52.885714285714286 64.0 45.0 64.0Z" fill="#fff"/></g>
+<g transform="translate(88 14) rotate(9 50 46)"><path d="M50 90 C22 70 3 52 3 30 C3 14 15 3 30 3 C39.5 3 46.5 8 50 15.5 C53.5 8 60.5 3 70 3 C85 3 97 14 97 30 C97 52 78 70 50 90 Z" fill="#ef4f8b" stroke="#0d1524" stroke-width="7" paint-order="stroke"/><path d="M66.99438202247191 35.91011235955057V36.58426966292135H55.365168539325836V36.35955056179776Q55.365168539325836 34.67415730337079 54.12921348314606 33.55056179775281Q52.89325842696629 32.426966292134836 50.365168539325836 32.426966292134836Q47.89325842696629 32.426966292134836 46.573033707865164 33.15730337078652Q45.252808988764045 33.88764044943821 45.252808988764045 34.95505617977528Q45.252808988764045 36.47191011235955 47.050561797752806 37.20224719101124Q48.84831460674157 37.932584269662925 52.83707865168539 38.71910112359551Q57.5 39.67415730337079 60.50561797752809 40.71348314606742Q63.51123595505618 41.752808988764045 65.75842696629213 44.1123595505618Q68.00561797752809 46.47191011235955 68.06179775280899 50.51685393258427Q68.06179775280899 57.37078651685393 63.42696629213483 60.68539325842697Q58.79213483146067 64.0 51.03932584269663 64.0Q41.99438202247191 64.0 36.96629213483146 60.96629213483146Q31.93820224719101 57.932584269662925 31.93820224719101 50.235955056179776H43.67977528089887Q43.67977528089887 53.15730337078652 45.19662921348315 54.14044943820225Q46.71348314606742 55.123595505617985 49.91573033707865 55.123595505617985Q52.2752808988764 55.123595505617985 53.82022471910112 54.617977528089895Q55.365168539325836 54.1123595505618 55.365168539325836 52.539325842696634Q55.365168539325836 51.134831460674164 53.65168539325842 50.432584269662925Q51.93820224719101 49.73033707865169 48.061797752808985 48.943820224719104Q43.34269662921348 47.932584269662925 40.252808988764045 46.837078651685395Q37.162921348314605 45.741573033707866 34.85955056179775 43.21348314606742Q32.556179775280896 40.68539325842697 32.556179775280896 36.35955056179776Q32.556179775280896 30.011235955056186 37.47191011235955 27.005617977528097Q42.3876404494382 24.000000000000007 49.91573033707865 24.000000000000007Q57.3314606741573 24.000000000000007 62.10674157303371 27.005617977528097Q66.88202247191012 30.011235955056186 66.99438202247191 35.91011235955057Z" fill="#fff"/></g>
+</svg></div>
     <h1>Shabs logbook</h1>
     <p>Private. Enter the password to open it.</p>
     <input id="pw" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password">
@@ -231,9 +249,13 @@ mark{background:#ffd666;color:#0d1524;border-radius:3px;padding:0 1px}
   <div id="vnav"><button id="vprev" aria-label="Previous">&#8249;</button><button id="vnext" aria-label="Next">&#8250;</button></div>
 </div>
 <div id="toast" hidden></div>
+<template id="emb"><svg viewBox="0 0 200 118"  role="img" aria-label="J and S" xmlns="http://www.w3.org/2000/svg">
+<g transform="translate(14 14) rotate(-9 50 46)"><path d="M50 90 C22 70 3 52 3 30 C3 14 15 3 30 3 C39.5 3 46.5 8 50 15.5 C53.5 8 60.5 3 70 3 C85 3 97 14 97 30 C97 52 78 70 50 90 Z" fill="#3d84f2"/><path d="M45.0 64.0Q37.114285714285714 64.0 32.91428571428571 60.51428571428572Q28.714285714285715 57.02857142857143 28.714285714285715 49.65714285714286V49.142857142857146H40.542857142857144V49.6Q40.542857142857144 52.28571428571429 41.542857142857144 53.42857142857143Q42.542857142857144 54.57142857142858 44.6 54.57142857142858Q46.65714285714286 54.57142857142858 47.65714285714286 53.42857142857143Q48.65714285714286 52.28571428571429 48.65714285714286 49.6V24.000000000000007H61.28571428571429V49.65714285714286Q61.28571428571429 57.02857142857143 57.08571428571429 60.51428571428572Q52.885714285714286 64.0 45.0 64.0Z" fill="#fff"/></g>
+<g transform="translate(88 14) rotate(9 50 46)"><path d="M50 90 C22 70 3 52 3 30 C3 14 15 3 30 3 C39.5 3 46.5 8 50 15.5 C53.5 8 60.5 3 70 3 C85 3 97 14 97 30 C97 52 78 70 50 90 Z" fill="#ef4f8b" stroke="#0d1524" stroke-width="7" paint-order="stroke"/><path d="M66.99438202247191 35.91011235955057V36.58426966292135H55.365168539325836V36.35955056179776Q55.365168539325836 34.67415730337079 54.12921348314606 33.55056179775281Q52.89325842696629 32.426966292134836 50.365168539325836 32.426966292134836Q47.89325842696629 32.426966292134836 46.573033707865164 33.15730337078652Q45.252808988764045 33.88764044943821 45.252808988764045 34.95505617977528Q45.252808988764045 36.47191011235955 47.050561797752806 37.20224719101124Q48.84831460674157 37.932584269662925 52.83707865168539 38.71910112359551Q57.5 39.67415730337079 60.50561797752809 40.71348314606742Q63.51123595505618 41.752808988764045 65.75842696629213 44.1123595505618Q68.00561797752809 46.47191011235955 68.06179775280899 50.51685393258427Q68.06179775280899 57.37078651685393 63.42696629213483 60.68539325842697Q58.79213483146067 64.0 51.03932584269663 64.0Q41.99438202247191 64.0 36.96629213483146 60.96629213483146Q31.93820224719101 57.932584269662925 31.93820224719101 50.235955056179776H43.67977528089887Q43.67977528089887 53.15730337078652 45.19662921348315 54.14044943820225Q46.71348314606742 55.123595505617985 49.91573033707865 55.123595505617985Q52.2752808988764 55.123595505617985 53.82022471910112 54.617977528089895Q55.365168539325836 54.1123595505618 55.365168539325836 52.539325842696634Q55.365168539325836 51.134831460674164 53.65168539325842 50.432584269662925Q51.93820224719101 49.73033707865169 48.061797752808985 48.943820224719104Q43.34269662921348 47.932584269662925 40.252808988764045 46.837078651685395Q37.162921348314605 45.741573033707866 34.85955056179775 43.21348314606742Q32.556179775280896 40.68539325842697 32.556179775280896 36.35955056179776Q32.556179775280896 30.011235955056186 37.47191011235955 27.005617977528097Q42.3876404494382 24.000000000000007 49.91573033707865 24.000000000000007Q57.3314606741573 24.000000000000007 62.10674157303371 27.005617977528097Q66.88202247191012 30.011235955056186 66.99438202247191 35.91011235955057Z" fill="#fff"/></g>
+</svg></template>
 
 <script>
-const SALT = "ev0xOILaHDHFB7jLr5ZiqA==", ITER = 200000, BUILD = "20261220190047";
+const SALT = "ev0xOILaHDHFB7jLr5ZiqA==", ITER = 200000, BUILD = "20261220194649";
 const TYPES = {fight:"Fight", deep:"Deep talk", sweet:"Sweet"};
 const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const MONS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -247,6 +269,7 @@ const ICO = {
   msg: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 3h11v7.5H6L2.5 13z"/></svg>'
 };
 const $ = (s, r = document) => r.querySelector(s);
+const EMB = () => document.getElementById("emb").innerHTML;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}, del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -440,13 +463,16 @@ function vOverview(){
   const also = bits.length ? `<p class="also">Also in this period: ${bits.join(" and ")}.</p>` : "";
 
   const list = fights.slice().reverse();
-  return `<div class="head"><div><h1>Shabs logbook</h1><div class="sub">Every chat Claude helped with</div></div><button class="ghost" id="lockbtn">Lock</button></div>
+  const standalone = window.navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  const tip = standalone ? "" : `<p class="tip">Tip: in Safari, tap Share and then Add to Home Screen. The logbook then opens like an app, with the J and S hearts as its icon.</p>`;
+  return `<div class="head brandrow"><span class="mini" aria-hidden="true">${EMB()}</span><button class="ghost" id="lockbtn">Lock</button></div>
+    <div class="head"><div><h1>Shabs logbook</h1><div class="sub">Every chat Claude helped with</div></div></div>
     <div class="chips period" role="tablist" aria-label="Period">${PERIODS.map(x => `<button class="chip${x[0] === p[0] ? " on" : ""}" data-period="${x[0]}" role="tab" aria-selected="${x[0] === p[0]}">${x[1]}</button>`).join("")}</div>
     ${head}${totals}${also}
     <h2 class="sec">When it happened</h2><p class="secsub">One row per day, midnight on the left. Fights that ran past midnight carry on to the next row.</p>
     ${legend()}${nightChart(from, to)}
     <h2 class="sec">${n ? "Fights in this period" : "No fights in this period"}</h2>
-    ${n ? `<div class="rows" style="margin-top:10px">${list.map(row).join("")}</div>` : `<p class="empty">Pick a longer period to see older ones.</p>`}`;
+    ${n ? `<div class="rows" style="margin-top:10px">${list.map(row).join("")}</div>` : `<p class="empty">Pick a longer period to see older ones.</p>`}${tip}`;
 }
 function logList(){
   const q = state.logQ.trim().toLowerCase();
@@ -624,6 +650,8 @@ async function unlock(pw, remember){
   D = JSON.parse(new TextDecoder().decode(plain));
   prepare();
   if(remember) store.set("sl_pw", pw);
+  const em = $("#emblem"); em.classList.remove("beat"); void em.offsetWidth; em.classList.add("beat");
+  await new Promise(r => setTimeout(r, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 650));
   $("#lock").hidden = true; $("#app").hidden = false;
   route();
 }
@@ -639,7 +667,8 @@ $("#lockform").addEventListener("submit", async ev => {
   if(!pw){ msg.className = ""; msg.textContent = "Type the password first."; return; }
   btn.disabled = true; msg.className = "wait"; msg.textContent = "Opening...";
   try{ await unlock(pw, $("#rem").checked); }
-  catch(e){ msg.className = ""; msg.textContent = e.message === "net" || e instanceof TypeError ? "The log didn't load. Check your connection and try again." : "That password didn't work. Check it and try again."; }
+  catch(e){ msg.className = ""; msg.textContent = e.message === "net" || e instanceof TypeError ? "The log didn't load. Check your connection and try again." : "That password didn't work. Check it and try again.";
+    const f = $("#lockform"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); }
   btn.disabled = false;
 });
 (async () => {
