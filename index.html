@@ -19,7 +19,7 @@
 :root{
   --night:#0d1524; --panel:#131c2e; --raise:#1a2540; --rule:#22304a; --rule2:#33456a;
   --ink:#eef2f8; --ink2:#a6b3c9; --ink3:#7484a0;
-  --fight:#ee6352; --deep:#9784ec; --sweet:#2fb39b; --mine:#1d463e; --mine-rule:#2a5d52;
+  --fight:#ee6352; --deep:#9784ec; --sweet:#2fb39b; --j:#3d84f2; --s:#ef4f8b; --mine:#1d463e; --mine-rule:#2a5d52;
   --pad:18px; --tabh:64px;
   color-scheme:dark;
 }
@@ -136,6 +136,8 @@ h2.sec{font-size:22px;font-weight:700;font-stretch:80%;margin:34px var(--pad) 4p
 .ln .meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px;font-size:13.5px;color:var(--ink3)}
 .ln .meta .ty{color:var(--ink2)}
 .ln .meta .ic{display:inline-flex;align-items:center;gap:3px}
+.ln .meta .fv{display:inline-flex;align-items:center;gap:6px;color:var(--ink2)}
+.ln .meta .fv i{width:8px;height:8px;border-radius:50%}
 .ln .meta .ic svg{width:14px;height:14px}
 .ln .blk{font-size:19px;font-weight:700;font-stretch:66%;font-variant-numeric:tabular-nums;text-align:right;padding-top:2px;white-space:nowrap}
 .ln .blk small{display:block;font-size:12.5px;font-weight:400;color:var(--ink3);font-stretch:100%}
@@ -182,6 +184,34 @@ img.ok{opacity:1!important}
 .enav a.nx{text-align:right}
 .enav .off{visibility:hidden}
 
+/* story */
+.story{margin:6px var(--pad) 0}
+.story h3{font-size:21px;font-weight:700;font-stretch:80%;margin:28px 0 8px}
+.story p{margin:0;font-size:16.5px;line-height:1.55;max-width:62ch}
+.tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--rule);margin-left:15px}
+.tl li{position:relative;padding:0 0 14px 26px}
+.tl li.day{padding:6px 0 12px 26px;font-size:14px;font-weight:700;color:var(--ink2)}
+.tl .who{position:absolute;left:-14px;top:1px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;color:#fff;box-shadow:0 0 0 3px var(--night)}
+.tl .who.J{background:var(--j)} .tl .who.S{background:var(--s)}
+.tl time{display:block;font-size:13.5px;color:var(--ink3);font-variant-numeric:tabular-nums;line-height:1.2;margin-bottom:2px}
+.tl p{font-size:16px;line-height:1.45}
+.verdict{font-size:34px;line-height:1;font-weight:800;font-stretch:62%;margin:2px 0 12px}
+.fbar{display:flex;gap:2px;height:16px}
+.fbar span{display:block;height:100%}
+.fbar .fj{background:var(--j);border-radius:6px 0 0 6px}
+.fbar .fs{background:var(--s);border-radius:0 6px 6px 0}
+.flbl{display:flex;justify-content:space-between;margin-top:7px;font-size:15px;font-variant-numeric:tabular-nums}
+.flbl i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:0}
+.jdot{background:var(--j)} .sdot{background:var(--s)}
+.parts{display:grid;grid-template-columns:1fr;gap:4px;margin-top:16px}
+.parts h4{margin:10px 0 6px;font-size:16px;display:flex;align-items:center;gap:8px}
+.parts ul,.helped{margin:0;padding-left:20px}
+.parts li,.helped li{margin:0 0 7px;font-size:16px;line-height:1.45}
+.caveat{margin-top:22px!important;font-size:14px!important;color:var(--ink3)}
+.faultsum{margin:22px var(--pad) 0}
+.faultsum h3{font-size:17px;font-weight:700;margin:0 0 10px}
+.faultsum p{margin:10px 0 0;font-size:15px;color:var(--ink2)}
+.faultsum .small{font-size:13.5px;color:var(--ink3);margin-top:4px}
 /* messages */
 .msgs{margin:0 var(--pad);display:flex;flex-direction:column;gap:10px}
 .bub{align-self:flex-end;max-width:88%;background:var(--mine);border:1px solid var(--mine-rule);border-radius:16px 16px 6px 16px;padding:11px 14px 8px}
@@ -255,7 +285,7 @@ mark{background:#ffd666;color:#0d1524;border-radius:3px;padding:0 1px}
 </svg></template>
 
 <script>
-const SALT = "ev0xOILaHDHFB7jLr5ZiqA==", ITER = 200000, BUILD = "20261220194649";
+const SALT = "ev0xOILaHDHFB7jLr5ZiqA==", ITER = 200000, BUILD = "20261220195234";
 const TYPES = {fight:"Fight", deep:"Deep talk", sweet:"Sweet"};
 const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const MONS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -359,6 +389,7 @@ function periodRange(key){
 function row(e){
   const n = e.pids.length, m = e.msgs.length;
   const meta = [`<span class="ty">${TYPES[e.type]}${e.outcome ? ", " + esc(e.outcome.toLowerCase()) : ""}</span>`];
+  if(e.story && e.story.fault) meta.push(`<span class="fv"><i class="${e.story.fault.j > 50 ? "jdot" : e.story.fault.j < 50 ? "sdot" : ""}"></i>${esc(e.story.fault.verdict)}</span>`);
   if(n) meta.push(`<span class="ic" aria-label="${n} screenshots">${ICO.shot}${n}</span>`);
   if(m) meta.push(`<span class="ic" aria-label="${m} messages">${ICO.msg}${m}</span>`);
   const blk = e.e ? dur(e.stretch) : "";
@@ -430,6 +461,43 @@ function readout(id){
   $("#readout").innerHTML = `<a href="#/e/${e.id}"><div class="rt">${esc(e.title)}</div><div class="rm">${TYPES[e.type]}. ${when}</div><div class="rm">${extra}. Tap to open.</div></a>`;
 }
 
+function faultBar(j){
+  const s = 100 - j;
+  return `<div class="fbar" role="img" aria-label="Jamie ${j} percent, Shabs ${s} percent"><span class="fj" style="width:${j}%"></span><span class="fs" style="width:${s}%"></span></div>
+    <div class="flbl"><span><i class="jdot"></i>Jamie ${j}%</span><span><i class="sdot"></i>Shabs ${s}%</span></div>`;
+}
+function storyHTML(e){
+  const st = e.story; if(!st) return "";
+  let lastDay = "", items = "";
+  const multi = e.e && !sameDay(e.s, e.e);
+  st.went.forEach(([t, who, txt]) => {
+    const d = P(t);
+    if(multi && d.toDateString() !== lastDay){ lastDay = d.toDateString(); items += `<li class="day">${dayShort(d)}</li>`; }
+    items += `<li><span class="who ${who}" aria-label="${who === "J" ? "Jamie" : "Shabs"}">${who}</span><time>${hm(d)}</time><p>${esc(txt)}</p></li>`;
+  });
+  let fault = "";
+  if(st.fault){
+    const f = st.fault;
+    fault = `<h3>Who was at fault</h3><div class="verdict">${esc(f.verdict)}</div>${faultBar(f.j)}
+      <div class="parts"><div><h4><i class="jdot" style="width:10px;height:10px;border-radius:50%;display:inline-block"></i>Jamie's part</h4><ul>${f.jamie.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div><h4><i class="sdot" style="width:10px;height:10px;border-radius:50%;display:inline-block"></i>Shabs's part</h4><ul>${f.shabs.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>
+      <h3>What would have helped</h3><ul class="helped">${f.helped.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  }
+  return `<div class="story"><h3>What set it off</h3><p>${esc(st.setoff)}</p>
+    <h3>How it went</h3><ol class="tl">${items}</ol>
+    <h3>How it ended</h3><p>${esc(st.ended)}</p>${fault}
+    <p class="caveat">${st.fault ? "The fault split is Claude's read, based only on the screenshots. It can't see calls, voice notes or anything said in person." : "Read off the screenshots."}</p></div>`;
+}
+function segBody(e, seg){
+  if(seg === "story") return storyHTML(e);
+  if(seg === "shots" && e.pids.length){
+    let k = 0;
+    return e.groups.map(g => { const t = P(g.sent); return `<div class="grp">Sent to Claude ${dayShort(t)} at ${hm(t)}</div>
+      <div class="shots">${g.ids.map(pid => { const ph = PHOTOS[pid]; return `<button class="shot" data-v="${k++}" aria-label="Open screenshot full screen"><img data-p="${pid}" data-k="i" alt="" width="${ph.w}" height="${ph.h}"></button>`; }).join("")}</div>`; }).join("");
+  }
+  return e.msgs.length ? `<div class="grp">Written by Claude</div>${bubbles(e.msgs, "")}` : `<p class="empty">No messages written for this one.</p>`;
+}
+
 /* ---------- views ---------- */
 function vOverview(){
   const {p, from, to} = periodRange(state.period);
@@ -456,6 +524,18 @@ function vOverview(){
   } else if(last){
     totals = `<p class="also">The last fight ended ${ago(last.e)}, on ${dayShort(last.e)}.</p>`;
   }
+  const withF = fights.filter(e => e.story && e.story.fault);
+  let faultSum = "";
+  if(withF.length){
+    const j = Math.round(withF.reduce((t, e) => t + e.story.fault.j, 0) / withF.length);
+    const mj = withF.filter(e => e.story.fault.j > 50).length, ms = withF.filter(e => e.story.fault.j < 50).length, ev = withF.length - mj - ms;
+    const parts = [];
+    if(mj) parts.push(`mostly Jamie in ${mj} fight${mj > 1 ? "s" : ""}`);
+    if(ms) parts.push(`mostly Shabs in ${ms}`);
+    if(ev) parts.push(`even in ${ev}`);
+    const s = parts.join(", ");
+    faultSum = `<div class="faultsum"><h3>Who was at fault</h3>${faultBar(j)}<p>${s.charAt(0).toUpperCase() + s.slice(1)}.</p><p class="small">Claude's read from the screenshots. Open a fight to see why.</p></div>`;
+  }
   const deep = others.filter(e => e.type === "deep").length, sweet = others.filter(e => e.type === "sweet").length;
   const bits = [];
   if(deep) bits.push(`${deep} deep talk${deep > 1 ? "s" : ""}`);
@@ -468,7 +548,7 @@ function vOverview(){
   return `<div class="head brandrow"><span class="mini" aria-hidden="true">${EMB()}</span><button class="ghost" id="lockbtn">Lock</button></div>
     <div class="head"><div><h1>Shabs logbook</h1><div class="sub">Every chat Claude helped with</div></div></div>
     <div class="chips period" role="tablist" aria-label="Period">${PERIODS.map(x => `<button class="chip${x[0] === p[0] ? " on" : ""}" data-period="${x[0]}" role="tab" aria-selected="${x[0] === p[0]}">${x[1]}</button>`).join("")}</div>
-    ${head}${totals}${also}
+    ${head}${totals}${faultSum}${also}
     <h2 class="sec">When it happened</h2><p class="secsub">One row per day, midnight on the left. Fights that ran past midnight carry on to the next row.</p>
     ${legend()}${nightChart(from, to)}
     <h2 class="sec">${n ? "Fights in this period" : "No fights in this period"}</h2>
@@ -477,14 +557,14 @@ function vOverview(){
 function logList(){
   const q = state.logQ.trim().toLowerCase();
   const list = ENTRIES.filter(e => (state.logFilter === "all" || e.type === state.logFilter) &&
-    (!q || (e.title + " " + e.summary + " " + e.msgs.join(" ")).toLowerCase().includes(q))).reverse();
+    (!q || (e.title + " " + e.summary + " " + e.msgs.join(" ") + " " + (e.story ? e.story.setoff + " " + e.story.ended + " " + e.story.went.map(w => w[2]).join(" ") : "")).toLowerCase().includes(q))).reverse();
   return list.length ? rowsByMonth(list) : `<p class="empty">${q ? `Nothing matches "${esc(state.logQ)}". Try another word.` : "Nothing here yet."}</p>`;
 }
 function vLog(){
   const counts = {all: ENTRIES.length}; ENTRIES.forEach(e => counts[e.type] = (counts[e.type] || 0) + 1);
   const f = [["all","All"],["fight","Fights"],["deep","Deep talks"],["sweet","Sweet"]];
   return `<div class="head"><div><h1>Log</h1><div class="sub">${ENTRIES.length} entries, newest first</div></div></div>
-    <div class="search"><input id="logq" type="search" placeholder="Search titles and messages" value="${esc(state.logQ)}" aria-label="Search the log"></div>
+    <div class="search"><input id="logq" type="search" placeholder="Search stories and messages" value="${esc(state.logQ)}" aria-label="Search the log"></div>
     <div class="chips">${f.map(([k, l]) => `<button class="chip${state.logFilter === k ? " on" : ""}" data-filter="${k}">${k !== "all" ? `<span class="sw c-${k}"></span>` : ""}${l} ${counts[k] || 0}</button>`).join("")}</div>
     <div id="loglist">${logList()}</div>`;
 }
@@ -535,20 +615,19 @@ function vEntry(id){
   const e = BYID[id];
   if(!e) return `<div class="head"><div><h1>Not found</h1><div class="sub">That entry isn't in the log.</div></div></div><p class="empty"><a href="#/log">Go to the log</a></p>`;
   const prev = ENTRIES[e.i - 1], next = ENTRIES[e.i + 1];
-  const seg = state.seg[id] || (e.pids.length ? "shots" : "msgs");
+  const tabs = [];
+  if(e.story) tabs.push(["story", "Story"]);
+  if(e.pids.length) tabs.push(["shots", `Screenshots ${e.pids.length}`]);
+  if(e.msgs.length) tabs.push(["msgs", `Messages ${e.msgs.length}`]);
+  const seg = state.seg[id] || (tabs[0] ? tabs[0][0] : "msgs");
   const times = e.e ? `<div class="times">
       <div><span>Started ${dayShort(e.s)}</span><b>${hm(e.s)}</b></div>
       <div><span>Ended ${dayShort(e.e)}</span><b>${hm(e.e)}</b></div>
       <div><span>Stretched</span><b>${dur(e.stretch)}</b></div>
       <div><span>Messaging, roughly</span><b>${e.b.length ? dur(e.active) : dur(e.stretch)}</b></div></div>`
     : `<div class="times"><div><span>Sent ${dayShort(e.s)}</span><b>${hm(e.s)}</b></div><div><span>Written by Claude</span><b>${e.msgs.length > 1 ? e.msgs.length + " messages" : "1 message"}</b></div></div>`;
-  let k = 0;
-  const shots = e.groups.map(g => { const t = P(g.sent); return `<div class="grp">Sent to Claude ${dayShort(t)} at ${hm(t)}</div>
-    <div class="shots">${g.ids.map(pid => { const ph = PHOTOS[pid]; return `<button class="shot" data-v="${k++}" aria-label="Open screenshot full screen"><img data-p="${pid}" data-k="i" alt="" width="${ph.w}" height="${ph.h}"></button>`; }).join("")}</div>`; }).join("");
-  const segs = (e.pids.length && e.msgs.length) ? `<div class="seg" role="tablist">
-      <button data-seg="shots" class="${seg === "shots" ? "on" : ""}" role="tab" aria-selected="${seg === "shots"}">Screenshots ${e.pids.length}</button>
-      <button data-seg="msgs" class="${seg === "msgs" ? "on" : ""}" role="tab" aria-selected="${seg === "msgs"}">Messages ${e.msgs.length}</button></div>` : `<div style="height:14px"></div>`;
-  const body = seg === "shots" && e.pids.length ? shots : (e.msgs.length ? `<div class="grp">Written by Claude</div>${bubbles(e.msgs, "")}` : `<p class="empty">No messages written for this one.</p>`);
+  const segs = tabs.length > 1 ? `<div class="seg" role="tablist">${tabs.map(([k, l]) => `<button data-seg="${k}" class="${seg === k ? "on" : ""}" role="tab" aria-selected="${seg === k}">${l}</button>`).join("")}</div>` : `<div style="height:14px"></div>`;
+  const body = segBody(e, seg);
   setTimeout(() => { VLIST = e.pids; }, 0);
   return `<div class="topbar"><a class="back" href="#/log" id="backlink">&#8249; Log</a>
       <div class="arrows"><a href="${prev ? "#/e/" + prev.id : "#"}" class="${prev ? "" : "off"}" aria-label="Older entry">&#8249;</a><a href="${next ? "#/e/" + next.id : "#"}" class="${next ? "" : "off"}" aria-label="Newer entry">&#8250;</a></div></div>
@@ -588,10 +667,8 @@ document.addEventListener("click", ev => {
   if(t.dataset.period){ state.period = t.dataset.period; store.set("sl_period", state.period); const y = window.scrollY; $("#view").innerHTML = vOverview(); window.scrollTo(0, y); }
   else if(t.dataset.filter){ state.logFilter = t.dataset.filter; document.querySelectorAll("[data-filter]").forEach(c => c.classList.toggle("on", c === t)); $("#loglist").innerHTML = logList(); }
   else if(t.classList.contains("hit")){ readout(t.dataset.e); }
-  else if(t.dataset.seg){ const id = (location.hash.split("/")[2]); state.seg[id] = t.dataset.seg; document.querySelectorAll("[data-seg]").forEach(c => { c.classList.toggle("on", c === t); c.setAttribute("aria-selected", c === t); }); const e = BYID[id];
-    let k = 0;
-    $("#ebody").innerHTML = t.dataset.seg === "shots" ? e.groups.map(g => { const s = P(g.sent); return `<div class="grp">Sent to Claude ${dayShort(s)} at ${hm(s)}</div><div class="shots">${g.ids.map(pid => `<button class="shot" data-v="${k++}" aria-label="Open screenshot full screen"><img data-p="${pid}" data-k="i" alt="" width="${PHOTOS[pid].w}" height="${PHOTOS[pid].h}"></button>`).join("")}</div>`; }).join("") : `<div class="grp">Written by Claude</div>${bubbles(e.msgs, "")}`;
-    lazy($("#ebody")); }
+  else if(t.dataset.seg){ const id = (location.hash.split("/")[2]); state.seg[id] = t.dataset.seg; document.querySelectorAll("[data-seg]").forEach(c => { c.classList.toggle("on", c === t); c.setAttribute("aria-selected", c === t); });
+    $("#ebody").innerHTML = segBody(BYID[id], t.dataset.seg); lazy($("#ebody")); }
   else if(t.dataset.v !== undefined){ openViewer(VLIST, +t.dataset.v); }
   else if(t.dataset.copy !== undefined){ copy(t.dataset.copy, t); }
   else if(t.id === "lockbtn"){ lockNow(); }
