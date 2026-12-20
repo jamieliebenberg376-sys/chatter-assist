@@ -315,7 +315,7 @@ ul.ticks li:first-child{border-top:0}
 ul.ticks li::before{content:"";position:absolute;left:2px;top:15px;width:14px;height:8px;border-left:2px solid #7fe0ae;border-bottom:2px solid #7fe0ae;transform:rotate(-45deg)}
 
 /* chat */
-.legend3{display:flex;gap:16px;justify-content:center;font-size:13px;color:var(--ink2);margin:16px var(--pad) 4px}
+.legend3{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:13px;color:var(--ink2);margin:16px var(--pad) 4px}
 .legend3 i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .chat{display:flex;flex-direction:column;padding:4px 12px 8px}
 .dsep{align-self:center;margin:18px 0 8px;font-size:12.5px;font-weight:650;color:var(--ink2);background:rgba(255,255,255,.08);border:1px solid var(--line);padding:4px 11px;border-radius:999px}
@@ -327,6 +327,18 @@ ul.ticks li::before{content:"";position:absolute;left:2px;top:15px;width:14px;he
 .b.J{align-self:flex-end;background:linear-gradient(180deg,var(--me1),var(--me2));color:#fff}
 .b.S{align-self:flex-start;background:var(--her);color:#fff}
 .b.C{align-self:flex-start;background:linear-gradient(180deg,var(--cl1),var(--cl2));color:#fff;max-width:86%;box-shadow:0 10px 26px -14px rgba(69,104,242,.8)}
+.b.C.E{background:linear-gradient(180deg,#2ccbe9,#13a8cd);color:#04212b;box-shadow:0 10px 26px -14px rgba(40,200,235,.8)}
+.who.E{color:#5fe1f7}
+details.orig{align-self:flex-start;max-width:86%;margin:4px 0 2px 4px}
+details.orig summary{list-style:none;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink2);padding:2px 0}
+details.orig summary::-webkit-details-marker{display:none}
+details.orig summary::after{content:" +"}
+details.orig[open] summary::after{content:" \2212"}
+details.orig .b{max-width:100%;margin-top:6px;font-size:15px;opacity:.9;box-shadow:none}
+.jlbl{margin:18px var(--pad) 8px;font-size:13px;font-weight:600;color:var(--ink2)}
+.jchip{display:inline-flex;align-items:center;gap:7px}
+.jchip i{width:8px;height:8px;border-radius:50%;flex:none}
+.tl-ent{scroll-margin-top:calc(env(safe-area-inset-top) + 10px)}
 .b.A{align-self:flex-start;background:rgba(69,104,242,.12);border:1px solid rgba(130,155,255,.35);color:var(--ink);max-width:86%;font-size:15px}
 .tm{float:right;margin:6px 0 -4px 10px;font-size:11px;line-height:1.4;color:rgba(255,255,255,.62);font-variant-numeric:tabular-nums;white-space:nowrap}
 .b.big{background:none!important;font-size:46px;line-height:1.1;padding:2px 2px 0;box-shadow:none}
@@ -452,7 +464,7 @@ ul.ticks li::before{content:"";position:absolute;left:2px;top:15px;width:14px;he
 </svg></template>
 
 <script>
-const SALT = "ev0xOILaHDHFB7jLr5ZiqA==", ITER = 200000, BUILD = "2026-12-20T21:22:46Z";
+const SALT = "ev0xOILaHDHFB7jLr5ZiqA==", ITER = 200000, BUILD = "2026-12-20T21:54:09Z";
 const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const DAYL = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const MONS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -634,7 +646,13 @@ function header(title, sub){
 }
 
 /* ---------- chat thread ---------- */
-const legend3 = () => `<div class="legend3"><span><i style="background:var(--me1)"></i>You</span><span><i style="background:var(--cl1)"></i>Claude</span><span><i style="background:#5a5a62"></i>Shabs</span></div>`;
+const legend3 = () => `<div class="legend3"><span><i style="background:var(--me1)"></i>You</span><span><i style="background:var(--cl1)"></i>Claude</span><span><i style="background:#2ccbe9"></i>Edited by you</span><span><i style="background:#5a5a62"></i>Shabs</span></div>`;
+function claudeBubble(e, i, q){
+  const text = e.msgs[i], ed = e.edits && e.edits[i];
+  const shown = ed || text;
+  return {ed, shown, html: `<div class="b C${ed ? " E" : ""}">${q ? hilite(shown, q) : esc(shown)}</div>`,
+    orig: ed ? `<details class="orig"><summary>What Claude wrote</summary><div class="b C">${esc(text)}</div></details>` : ""};
+}
 function dayLbl(d){
   const x = P(d + "T12:00"), now = new Date();
   if(sameDay(x, now)) return "Today";
@@ -662,14 +680,17 @@ function threadHTML(e, vl, st){
     if(x.k === "note"){ out += `<div class="cnote">${esc(x.x)}</div>`; prev = null; continue; }
     if(x.k === "a"){ out += `<div class="who C">Claude's advice</div><div class="b A">${esc(x.x)}</div>`; prev = "A"; continue; }
     if(x.k === "c"){
-      const text = e.msgs[x.i]; if(text == null) continue;
-      if(x.label) out += `<div class="clabel">${esc(x.label)}</div>`;
+      if(e.msgs[x.i] == null) continue;
+      const cb = claudeBubble(e, x.i);
+      if(cb.ed) out += `<div class="who E">Claude, edited by you</div>`;
+      else if(x.label) out += `<div class="clabel">${esc(x.label)}</div>`;
       else if(prev !== "C") out += `<div class="who C">Claude</div>`;
-      out += `<div class="b C${x.label ? "" : prev === "C" ? "" : ""}">${esc(text)}</div>`;
+      out += cb.html;
       const sent = x.sent ? `<span class="sentok">${I.ticks}${x.sent === "yes" ? "You sent it" : "You sent it at " + x.sent}</span>` : "";
-      out += `<div class="cfoot"><button class="cp" data-copy="${esc(text)}">Copy</button>${sent}${x.react ? `<span>She reacted ${x.react}</span>` : ""}</div>`;
+      out += `<div class="cfoot"><button class="cp" data-copy="${esc(cb.shown)}">Copy</button>${sent}${x.react ? `<span>She reacted ${x.react}</span>` : ""}</div>`;
+      out += cb.orig;
       if(x.note) out += `<div class="cnote2">${esc(x.note)}</div>`;
-      prev = "C"; continue;
+      prev = cb.ed ? "E" : "C"; continue;
     }
     if(x.k === "m"){
       const w = x.w === "J" ? "J" : "S";
@@ -777,21 +798,25 @@ function vTimeline(){
       if(g >= 2) out += `<div class="gap">${g} days later</div>`;
       else if(g === 1) out += `<div class="gap">Next day</div>`;
     }
-    out += `<a class="tl-ent pass t-${e.type}" href="#/e/${e.id}"><span><span class="badge">${I[e.type]}${label(e)}</span><b>${esc(e.title)}</b><small>${whenLong(e)}</small></span><svg class="ch" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 7.5 7.5l-6 6"/></svg></a>`;
+    out += `<a class="tl-ent pass t-${e.type}" id="tl-${e.id}" href="#/e/${e.id}"><span><span class="badge">${I[e.type]}${label(e)}</span><b>${esc(e.title)}</b><small>${whenLong(e)}</small></span><svg class="ch" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 7.5 7.5l-6 6"/></svg></a>`;
     st.day = null;
     out += threadHTML(e, VLIST, st);
     prevEnd = e.e || e.s;
   });
+  const last = ENTRIES[ENTRIES.length - 1];
   return `${header("Timeline", `Everything in order, ${dayShort(FIRST)} to today`)}
-    <p class="lead">Each entry starts with its card. Tap it for the full breakdown.</p>${legend3()}
+    <p class="lead">Read top to bottom. Each entry starts with its card, tap the card for the full breakdown.</p>
+    <div class="jlbl">Jump to the start of</div>
+    <div class="chips">${ENTRIES.map(e => `<button class="chip jchip" data-jumpe="${e.id}"><i class="c-${e.type}"></i>${esc(e.title)}</button>`).join("")}</div>
+    ${legend3()}
     <div id="tl">${out}</div>
-    <button class="fab" id="fab" data-fab="down">${I.down}Latest</button>`;
+    <button class="fab" id="fab" data-fab="latest" data-target="tl-${last.id}">${I.down}Latest</button>`;
 }
 
 /* ---------- log ---------- */
 function logList(){
   const q = state.q.trim().toLowerCase();
-  let list = ENTRIES.slice().reverse();
+  let list = ENTRIES.slice();
   if(state.filter === "fight") list = list.filter(e => e.type === "fight");
   if(state.filter === "other") list = list.filter(e => e.type !== "fight");
   if(q) list = list.filter(e => [e.title, e.short, ...(e.msgs || []), ...(e.th || []).map(x => x.x || "")].join(" ").toLowerCase().includes(q));
@@ -809,7 +834,8 @@ function vLog(){
   return `${header("Log", `${plural(ENTRIES.length, "entry").replace("entrys", "entries")}, ${plural(nf, "fight")}`)}
     <label class="search">${I.search}<input id="q" type="search" placeholder="Search titles and messages" value="${esc(state.q)}" aria-label="Search"></label>
     <div class="seg" role="tablist">${[["all","All"],["fight","Fights"],["other","Not fights"]].map(([k, l]) => `<button data-filter="${k}" class="${state.filter === k ? "on" : ""}" role="tab" aria-selected="${state.filter === k}">${l}</button>`).join("")}</div>
-    <div id="loglist">${logList()}</div>`;
+    <div id="loglist">${logList()}</div>
+    <button class="fab" id="fab" data-fab="latest" data-target="bottom">${I.down}Latest</button>`;
 }
 
 /* ---------- stats ---------- */
@@ -845,7 +871,7 @@ function periodHTML(){
   const cnt = {}; others.forEach(e => cnt[e.type] = (cnt[e.type] || 0) + 1);
   const ot = ["deep","sweet","everyday"].filter(t => cnt[t]).map(t => `${cnt[t]} ${t === "deep" ? (cnt[t] === 1 ? "deep talk" : "deep talks") : t}`);
   return `${chips}<div class="card pstats" style="margin-top:12px">${body}</div>
-    ${n ? `<div class="mhd">Fights in this period</div><div class="list">${fights.slice().reverse().map(e => rowHTML(e)).join("")}</div>` : ""}
+    ${n ? `<div class="mhd">Fights in this period</div><div class="list">${fights.map(e => rowHTML(e)).join("")}</div>` : ""}
     ${ot.length ? `<p class="note">Not fights in this period: ${ot.join(", ")}.</p>` : ""}`;
 }
 function mondayOf(d){ const s = sod(d); return addDays(s, -((s.getDay() + 6) % 7)); }
@@ -937,12 +963,13 @@ function vStats(){
 /* ---------- messages ---------- */
 function msgList(){
   const q = state.mq.trim().toLowerCase();
-  const list = ENTRIES.slice().reverse().filter(e => e.msgs.length);
+  const list = ENTRIES.filter(e => e.msgs.length);
   let out = "";
   list.forEach(e => {
-    const ms = e.msgs.filter(m => !q || m.toLowerCase().includes(q));
-    if(!ms.length) return;
-    out += `<div class="mgroup"><a href="#/e/${e.id}"><b>${esc(e.title)}</b><span>${dayShort(e.s)}</span></a><div class="chat">${ms.map(m => `<div class="b C">${hilite(m, state.mq.trim())}</div><div class="cfoot"><button class="cp" data-copy="${esc(m)}">Copy</button></div>`).join("")}</div></div>`;
+    const idx = e.msgs.map((m, i) => i).filter(i => !q || (e.msgs[i] + " " + ((e.edits && e.edits[i]) || "")).toLowerCase().includes(q));
+    if(!idx.length) return;
+    out += `<div class="mgroup"><a href="#/e/${e.id}"><b>${esc(e.title)}</b><span>${dayShort(e.s)}</span></a><div class="chat">${idx.map(i => { const cb = claudeBubble(e, i, state.mq.trim());
+      return `${cb.ed ? `<div class="who E">Edited by you</div>` : ""}${cb.html}<div class="cfoot"><button class="cp" data-copy="${esc(cb.shown)}">Copy</button></div>${cb.orig}`; }).join("")}</div></div>`;
   });
   return out || `<p class="empty">No messages match that.</p>`;
 }
@@ -1014,14 +1041,14 @@ function route(ev){
   }
   document.querySelectorAll("#tabs a").forEach(x => x.classList.toggle("on", x.dataset.t === tab));
   lazy(view);
-  const y = scrollMem[h] || 0;
+  const y = a === "e" ? 0 : (scrollMem[h] || 0);
   requestAnimationFrame(() => { window.scrollTo(0, y); fabUpdate(); });
 }
 window.addEventListener("hashchange", ev => { if(!$("#sheet").hidden) closeSheet(); route(ev); });
 
 /* ---------- events ---------- */
 document.addEventListener("click", ev => {
-  const t = ev.target.closest("[data-period],[data-filter],[data-day],[data-mon],[data-wk],[data-close],[data-v],[data-copy],[data-etab],[data-fab],#lockbtn");
+  const t = ev.target.closest("[data-period],[data-filter],[data-day],[data-mon],[data-wk],[data-close],[data-v],[data-copy],[data-etab],[data-fab],[data-jumpe],#lockbtn");
   if(!t) return;
   if(t.dataset.period){ state.period = t.dataset.period; store.set("js_period", state.period); $("#period").innerHTML = periodHTML(); }
   else if(t.dataset.filter){ state.filter = t.dataset.filter; document.querySelectorAll("[data-filter]").forEach(c => { c.classList.toggle("on", c === t); c.setAttribute("aria-selected", c === t); }); $("#loglist").innerHTML = logList(); }
@@ -1038,19 +1065,28 @@ document.addEventListener("click", ev => {
     const pane = $("#epane"); pane.innerHTML = entryPane(e); lazy(pane);
   }
   else if(t.dataset.fab){
-    const smooth = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-    window.scrollTo({top: t.dataset.fab === "down" ? document.documentElement.scrollHeight : 0, behavior: smooth});
+    const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    window.scrollTo({top: t.dataset.fab === "top" ? 0 : fabTarget(t), behavior});
+  }
+  else if(t.dataset.jumpe){
+    const el = document.getElementById("tl-" + t.dataset.jumpe);
+    if(el) el.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
   }
   else if(t.id === "lockbtn"){ lockNow(); }
 });
 document.addEventListener("change", ev => {
   if(ev.target.id === "since" && ev.target.value){ store.set("js_since", ev.target.value); $("#together").innerHTML = togetherHTML(); toast("Saved on this phone"); }
 });
+function fabTarget(f){
+  if(f.dataset.target === "bottom") return document.documentElement.scrollHeight - innerHeight;
+  const el = document.getElementById(f.dataset.target);
+  return el ? Math.round(el.getBoundingClientRect().top + window.scrollY - 12) : 0;
+}
 function fabUpdate(){
   const f = $("#fab"); if(!f) return;
-  const nearBottom = window.scrollY + innerHeight > document.documentElement.scrollHeight - 900;
-  const down = !nearBottom;
-  if((f.dataset.fab === "down") !== down){ f.dataset.fab = down ? "down" : "up"; f.innerHTML = down ? I.down + "Latest" : I.up + "Top"; }
+  const past = window.scrollY >= fabTarget(f) - 80;
+  const mode = past ? "top" : "latest";
+  if(f.dataset.fab !== mode){ f.dataset.fab = mode; f.innerHTML = past ? I.up + "Top" : I.down + "Latest"; }
 }
 window.addEventListener("scroll", fabUpdate, {passive: true});
 function shiftMonth(step){
