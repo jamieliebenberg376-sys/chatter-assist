@@ -250,7 +250,6 @@ h2.sh small{font-size:15px;font-weight:500;color:var(--ink2);margin-left:6px}
 .cmeta{clear:both;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--ink2);margin:5px 4px 0}
 .cmeta .sent{color:#7ee2a8;font-weight:600}
 .cmeta .ns{color:var(--ink3)}
-.cmeta button{background:none;border:0;padding:0;color:var(--ink2);font-size:12.5px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .orig{clear:both;margin:6px 0 0 auto;max-width:80%}
 .orig summary{list-style:none;cursor:pointer;text-align:right;font-size:12.5px;color:#7fd6e3;text-decoration:underline;text-underline-offset:2px}
 .orig summary::-webkit-details-marker{display:none}
@@ -450,7 +449,7 @@ body.wide .ci-foot{margin-top:0}
 </svg></template>
 
 <script>
-const SALT = "ev0xOILaHDHFB7jLr5ZiqA==", ITER = 200000, BUILD = "2026-12-27T19:42:18Z";
+const SALT = "ev0xOILaHDHFB7jLr5ZiqA==", ITER = 200000, BUILD = "2026-12-27T19:46:16Z";
 const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const DAYL = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const MONS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -677,7 +676,8 @@ function chatHTML(e){
       out += `<div class="clabel">${esc(x.label || (ed ? "Claude wrote it, you changed it" : "Claude"))}</div>`;
       out += `<div class="b ${ed ? "E" : "C"}">${esc(shown)}</div>`;
       const sent = x.sent ? `<span class="sent">✓ You sent it${x.sent === "yes" ? "" : " at " + esc(x.sent)}</span>` : "";
-      out += `<div class="cmeta">${sent}${x.react ? `<span>She reacted ${esc(x.react)}</span>` : ""}<button data-copy="${esc(shown)}">Copy</button></div>`;
+      const meta = sent + (x.react ? `<span>She reacted ${esc(x.react)}</span>` : "");
+      if(meta) out += `<div class="cmeta">${meta}</div>`;
       if(ed) out += `<details class="orig"><summary>What Claude wrote</summary><div class="b C">${esc(text)}</div></details>`;
       if(x.note) out += `<div class="cnote">${esc(x.note)}</div>`;
       prev = "C"; continue;
@@ -1023,7 +1023,6 @@ document.addEventListener("click", async ev => {
   if(t.dataset.wk !== undefined){ document.querySelectorAll(".wk-col").forEach(c => c.classList.toggle("sel", c === t)); $("#wkread").innerHTML = weekRead(+t.dataset.wk); return; }
   if(t.dataset.more){ const id = t.dataset.more; state.open[id] = !state.open[id]; const f = $("#full"); f.hidden = !state.open[id]; t.textContent = state.open[id] ? "Hide the full breakdown" : "Show the full breakdown"; t.setAttribute("aria-expanded", state.open[id]); return; }
   if(t.dataset.sum){ const k = 's' + t.dataset.sum; state.open[k] = !state.open[k]; $("#sum").classList.toggle("clamp", !state.open[k]); t.textContent = state.open[k] ? "Show less" : "Read more"; return; }
-  if(t.dataset.copy !== undefined){ copy(t.dataset.copy); return; }
   if(t.dataset.ci === "start"){ ciOpen(); return; }
   if(t.dataset.cicopy !== undefined){ const c = state.ci[+t.dataset.cicopy]; if(c) copy(ciText(c)); return; }
   if(t.dataset.pic){
