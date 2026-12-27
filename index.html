@@ -368,6 +368,7 @@ body.wide .cd.cur{background:rgba(255,255,255,.08)}
 .ci-hist details{background:var(--s1);border-radius:14px;margin-bottom:8px;padding:12px 14px}
 .ci-hist summary{cursor:pointer;font-weight:650;font-size:16px;list-style:none;display:flex;justify-content:space-between;gap:10px}
 .ci-hist summary::-webkit-details-marker{display:none}
+.ci-inlog{color:#7ee2a8;font-size:13.5px;font-weight:600;margin:12px 0 2px}
 .ci-hist summary span{color:var(--ink2);font-weight:500;font-size:14.5px}
 .ci-hist dl{margin:10px 0 0}
 .ci-hist dt{font-size:13px;color:var(--ink2);margin-top:10px}
@@ -449,7 +450,7 @@ body.wide .ci-foot{margin-top:0}
 </svg></template>
 
 <script>
-const SALT = "ev0xOILaHDHFB7jLr5ZiqA==", ITER = 200000, BUILD = "2026-12-27T19:46:16Z";
+const SALT = "ev0xOILaHDHFB7jLr5ZiqA==", ITER = 200000, BUILD = "2026-12-27T19:51:47Z";
 const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const DAYL = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const MONS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -851,16 +852,30 @@ async function ciLoad(){
 }
 async function ciSave(){
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, KEY, new TextEncoder().encode(JSON.stringify(state.ci))));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, KEY, new TextEncoder().encode(JSON.stringify(state.ci.filter(c => !c.log)))));
   const all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12);
   store.set("js_ci", u8b64(all));
+}
+const ciDay = c => { const d = new Date(c.at); return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate(); };
+// A check-in on this device counts as already in the log when the log has one with the same
+// day and answers (or the answers it had before a fix), or one stamped the same minute.
+function ciMerge(logged, local){
+  const sig = (at, a) => ciDay({at}) + "|" + QS.map(q => String(a[q.id]).trim().toLowerCase()).join("|");
+  const min = at => Math.floor(+new Date(at) / 6e4);
+  const sigs = new Set(), mins = new Set();
+  logged.forEach(l => { [l.a, ...(l.was || [])].forEach(a => sigs.add(sig(l.at, a))); mins.add(min(l.at)); });
+  const list = logged.map(c => Object.assign({}, c, {log: true}));
+  let dropped = 0;
+  local.forEach(c => { if(c.log || sigs.has(sig(c.at, c.a)) || mins.has(min(c.at))) dropped++; else list.push(c); });
+  list.sort((x, y) => new Date(x.at) - new Date(y.at));
+  return {list, dropped};
 }
 const ciLast = () => state.ci.length ? state.ci[state.ci.length - 1] : null;
 const ciDue = () => { const l = ciLast(); return !l || Date.now() - new Date(l.at) >= WEEK; };
 function updateBadge(){ const b = $("#cibadge"); if(b) b.hidden = !D || !ciDue(); }
 function ciText(c){
   const d = new Date(c.at);
-  return `Check-in, ${dayLong(d)} ${d.getFullYear()}\n` + QS.map(q => `${q.short}: ${q.type === "scale" ? c.a[q.id] + "/10" : c.a[q.id]}`).join("\n");
+  return `Check-in, ${dayLong(d)} ${d.getFullYear()} at ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}\n` + QS.map(q => `${q.short}: ${q.type === "scale" ? c.a[q.id] + "/10" : c.a[q.id]}`).join("\n");
 }
 function ciChartHTML(){
   const L = state.ci.slice(-12); if(L.length < 2) return "";
@@ -888,9 +903,11 @@ function ciSectionHTML(){
         <button class="btn2" data-ci="start">${resume ? "Carry on with the one you started" : "Do one now anyway"}</button></div>`;
   if(!state.ci.length) return card;
   const tiles = state.ci.length < 2 ? `<div class="ci-tiles" style="margin-top:10px"><div class="tile"><b>${last.a.me}/10</b><span>how happy you are</span></div><div class="tile"><b>${last.a.her}/10</b><span>how happy you think she is</span></div></div>` : "";
+  const perDay = {}; state.ci.forEach(c => perDay[ciDay(c)] = (perDay[ciDay(c)] || 0) + 1);
   const hist = state.ci.map((c, i) => [c, i]).reverse().map(([c, i]) => { const d = new Date(c.at);
-    return `<details><summary>${dayShort(d)} ${d.getFullYear()}<span>${c.a.me}/10</span></summary><dl>${QS.map(q => `<dt>${esc(q.t)}</dt><dd>${esc(q.type === "scale" ? c.a[q.id] + " out of 10" : c.a[q.id])}</dd>`).join("")}</dl>
-      <button class="btn2" data-cicopy="${i}">Copy for Claude</button></details>`; }).join("");
+    const when = perDay[ciDay(c)] > 1 ? `${dayShort(d)}, ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}` : `${dayShort(d)} ${d.getFullYear()}`;
+    return `<details><summary>${when}<span>${c.a.me}/10</span></summary><dl>${QS.map(q => `<dt>${esc(q.t)}</dt><dd>${esc(q.type === "scale" ? c.a[q.id] + " out of 10" : c.a[q.id])}</dd>`).join("")}</dl>
+      ${c.log ? `<p class="ci-inlog">✓ In your log, so it shows on every device</p>` : `<button class="btn2" data-cicopy="${i}">Copy for Claude</button>`}</details>`; }).join("");
   return `${card}${tiles}<h2 class="sh">How you're feeling</h2>${ciChartHTML() || `<p class="note" style="margin-top:0">The chart shows up once you've done two check-ins.</p>`}
     <h2 class="sh">Your answers</h2><div class="ci-hist">${hist}</div>`;
 }
@@ -1117,7 +1134,9 @@ async function unlock(pw){
   const plain = await fetchDec("d.bin?t=" + Date.now(), true);
   D = JSON.parse(new TextDecoder().decode(plain));
   prepare();
-  state.ci = await ciLoad();
+  const m = ciMerge(D.checkins || [], await ciLoad());
+  state.ci = m.list;
+  if(m.dropped) ciSave().catch(() => {});
 }
 function lockNow(){
   KEY = null; D = null; lastHash = null; state.ci = []; CI = null; sideTab = null; state.shownMain = null;
