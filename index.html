@@ -10,6 +10,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="J &amp; S">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="manifest" href="manifest.json">
 <title>Jamie &amp; Shabs</title>
 <style>
@@ -207,7 +210,7 @@ h2.sh small{font-size:15px;font-weight:500;color:var(--ink2);margin-left:6px}
 .chat{padding:4px 12px 10px;display:flow-root}
 .dsep{text-align:center;margin:20px 0 8px;clear:both}
 .dsep span{display:inline-block;background:var(--s1);color:var(--ink2);font-size:13px;font-weight:600;padding:5px 12px;border-radius:10px}
-.b{position:relative;width:fit-content;max-width:80%;padding:7px 11px;border-radius:18px;font-size:16.5px;line-height:1.38;margin-top:3px;white-space:pre-wrap;overflow-wrap:anywhere;clear:both}
+.b{position:relative;display:flow-root;width:fit-content;max-width:80%;padding:7px 11px;border-radius:18px;font-size:16.5px;line-height:1.38;margin-top:3px;white-space:pre-wrap;overflow-wrap:anywhere;clear:both}
 .b.J,.b.C,.b.E{margin-left:auto}
 .b.J{background:var(--me)}
 .b.S{background:var(--her)}
@@ -319,6 +322,88 @@ h2.sh small{font-size:15px;font-weight:500;color:var(--ink2);margin-left:6px}
 .vs img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;opacity:0;transition:opacity .2s}
 .vs img.ok{opacity:1}
 #toast{position:fixed;left:50%;bottom:calc(var(--tabh) + var(--sab) + 16px);transform:translateX(-50%);background:#fff;color:#000;padding:9px 16px;border-radius:999px;font-size:15px;font-weight:650;z-index:60}
+/* laptop: list on the left, chat on the right */
+#side{display:none}
+body.wide{overflow:hidden}
+body.wide #app{padding:0;display:grid;grid-template-columns:var(--sidew,420px) 1fr;height:100vh}
+body.wide #sbar{display:none}
+body.wide #side{display:block;height:100vh;overflow-y:auto;border-right:1px solid var(--sep);padding-bottom:calc(var(--tabh) + 24px)}
+body.wide #view{max-width:none;height:100vh;overflow-y:auto;margin:0;padding-bottom:40px}
+body.wide #tabs{right:auto;width:var(--sidew,420px);border-right:1px solid var(--sep)}
+body.wide .back{visibility:hidden}
+body.wide .ew,body.wide .enav-in{max-width:760px;margin-left:auto;margin-right:auto}
+body.wide .etitle{left:24px;right:24px}
+body.wide #sheet{align-items:center}
+body.wide #sheet .pn{max-width:460px;border-radius:18px;padding-bottom:16px}
+body.wide #sheet .grab{display:none}
+body.wide .row.cur{background:rgba(255,255,255,.1)}
+body.wide .cd.cur{background:rgba(255,255,255,.08)}
+@media (min-width:1300px){:root{--sidew:460px}}
+.vnav{display:none}
+@media (hover:hover){
+  .row:hover{background:rgba(255,255,255,.06)}
+  .cd.has:hover{background:rgba(255,255,255,.07)}
+  .chip:not(.on):hover,.ibtn:not(:disabled):hover,.more:hover,.orig-btn:hover{background:var(--s3)}
+  #tabs a:hover{color:var(--ink2)}
+  .vnav{display:grid;place-items:center;position:fixed;top:50%;transform:translateY(-50%);width:48px;height:64px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:30px;cursor:pointer;z-index:51}
+  .vnav:hover{background:rgba(255,255,255,.24)}
+  #vprev{left:16px}#vnext{right:16px}
+}
+#tabs a{position:relative}
+.tbadge{position:absolute;top:7px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:var(--fight);box-shadow:0 0 0 2px #121214}
+
+/* check-in */
+.cicard{margin:12px var(--pad) 0;padding:16px;border-radius:16px;background:var(--s1)}
+.cicard.due{background:rgba(255,90,82,.1);border:1px solid rgba(255,90,82,.38)}
+.cicard h3{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}
+.cicard p{margin:6px 0 0;color:var(--ink2);font-size:15px;line-height:1.45}
+.cicard .btn{margin-top:14px;height:48px}
+.cicard .btn2{margin-top:10px;width:100%;height:44px;border:0;border-radius:12px;background:var(--s2);font-weight:650;font-size:15.5px;cursor:pointer}
+.ci-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 var(--pad)}
+.ci-chart{padding:14px 12px 10px}
+.ci-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.ci-chart .lg{display:flex;gap:16px;font-size:13px;color:var(--ink2);padding:0 4px 8px}
+.ci-chart .lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.ci-read{font-size:14.5px;color:var(--ink2);padding:8px 4px 0}
+.ci-hist{margin:0 var(--pad)}
+.ci-hist details{background:var(--s1);border-radius:14px;margin-bottom:8px;padding:12px 14px}
+.ci-hist summary{cursor:pointer;font-weight:650;font-size:16px;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.ci-hist summary::-webkit-details-marker{display:none}
+.ci-hist summary span{color:var(--ink2);font-weight:500;font-size:14.5px}
+.ci-hist dl{margin:10px 0 0}
+.ci-hist dt{font-size:13px;color:var(--ink2);margin-top:10px}
+.ci-hist dd{margin:2px 0 0;font-size:15.5px;white-space:pre-wrap}
+.ci-hist .btn2{margin-top:14px;width:100%;height:42px;border:0;border-radius:11px;background:var(--s2);font-weight:650;cursor:pointer}
+#ci{position:fixed;inset:0;z-index:45;background:#000;display:flex;justify-content:center;overflow-y:auto}
+.ci-pn{width:100%;max-width:560px;display:flex;flex-direction:column;padding:calc(var(--sat) + 8px) var(--pad) calc(var(--sab) + 16px);min-height:100%}
+body.wide #ci{background:rgba(0,0,0,.62);align-items:center}
+body.wide .ci-pn{background:#151517;border-radius:20px;min-height:0;max-height:92vh;overflow-y:auto;padding:18px 24px 22px}
+.ci-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ci-top b{font-size:16px}
+.ci-top span{color:var(--ink2);font-size:14.5px}
+.ci-prog{height:4px;background:var(--s2);border-radius:2px;margin:12px 0 26px;overflow:hidden}
+.ci-prog i{display:block;height:100%;background:#fff;border-radius:2px;transition:width .25s}
+.ci-q{font-size:24px;font-weight:750;line-height:1.25;margin:0 0 18px}
+.ci-hint{color:var(--ink2);font-size:14.5px;margin:-8px 0 16px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.scale button,.picks button{border:0;background:var(--s1);cursor:pointer;color:#fff}
+.scale button{height:56px;border-radius:12px;font-size:20px;font-weight:700}
+.scale-l{display:flex;justify-content:space-between;color:var(--ink2);font-size:13.5px;margin-top:10px}
+.picks{display:flex;flex-direction:column;gap:8px}
+.picks button{min-height:56px;border-radius:12px;font-size:17px;font-weight:600;text-align:left;padding:10px 16px}
+.scale button.on,.picks button.on{background:#fff;color:#000}
+.ci-ta{width:100%;min-height:150px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:var(--s1);color:#fff;font:inherit;font-size:17px;line-height:1.45;padding:12px 14px;resize:vertical;outline:none}
+.ci-ta:focus{border-color:rgba(255,255,255,.4)}
+.ci-quick{margin-top:10px;border:0;background:var(--s2);color:#fff;border-radius:16px;height:34px;padding:0 14px;font-size:14.5px;font-weight:600;cursor:pointer}
+.ci-foot{margin-top:auto;display:flex;gap:10px;padding-top:26px}
+body.wide .ci-foot{margin-top:0}
+.ci-foot .btn2{flex:1;height:52px;border-radius:14px;border:0;background:var(--s2);font-weight:650;font-size:17px;cursor:pointer}
+.ci-foot .btn{flex:2}
+.ci-done{text-align:center;padding-top:40px}
+.ci-done h2{font-size:26px;margin:14px 0 8px}
+.ci-done p{color:var(--ink2);margin:0 auto 22px;max-width:380px}
+.ci-done .btn,.ci-done .btn2{display:block;width:100%;max-width:380px;margin:0 auto 10px}
+.ci-done .btn2{height:52px;border:0;border-radius:14px;background:var(--s2);font-weight:650;font-size:17px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -342,18 +427,21 @@ h2.sh small{font-size:15px;font-weight:500;color:var(--ink2);margin-left:6px}
 
 <div id="app" hidden>
   <div id="sbar"></div>
+  <aside id="side"></aside>
   <main id="view"></main>
   <nav id="tabs" aria-label="Sections"><div class="in">
     <a href="#/cal" data-t="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle cx="8" cy="14" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="14" r="1.2" fill="currentColor" stroke="none"/><circle cx="16" cy="14" r="1.2" fill="currentColor" stroke="none"/></svg>Calendar</a>
     <a href="#/list" data-t="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg>List</a>
-    <a href="#/stats" data-t="stats"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="12" width="4.4" height="9" rx="1.3"/><rect x="9.8" y="7" width="4.4" height="14" rx="1.3"/><rect x="16.6" y="3" width="4.4" height="18" rx="1.3"/></svg>Stats</a>
+    <a href="#/stats" data-t="stats"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="12" width="4.4" height="9" rx="1.3"/><rect x="9.8" y="7" width="4.4" height="14" rx="1.3"/><rect x="16.6" y="3" width="4.4" height="18" rx="1.3"/></svg>Stats<i class="tbadge" id="cibadge" hidden></i></a>
   </div></nav>
 </div>
 
 <div id="viewer" hidden role="dialog" aria-label="Photo viewer">
   <div id="vbar"><button class="ibtn" id="vclose" aria-label="Close">&times;</button><div id="vcap"></div><div id="vcount"></div></div>
   <div id="vtrack"></div>
+  <button class="vnav" id="vprev" aria-label="Previous photo">&#8249;</button><button class="vnav" id="vnext" aria-label="Next photo">&#8250;</button>
 </div>
+<div id="ci" hidden role="dialog" aria-modal="true" aria-label="Check-in"><div class="ci-pn" id="cibody"></div></div>
 <div id="toast" hidden></div>
 <div id="sheet" hidden><div class="bd" data-close></div><div class="pn" role="dialog" aria-modal="true" aria-label="Day"><div class="grab"></div><div id="sheetbody"></div></div></div>
 <template id="emb"><svg viewBox="0 0 200 118"  role="img" aria-label="J and S" xmlns="http://www.w3.org/2000/svg">
@@ -362,7 +450,7 @@ h2.sh small{font-size:15px;font-weight:500;color:var(--ink2);margin-left:6px}
 </svg></template>
 
 <script>
-const SALT = "ev0xOILaHDHFB7jLr5ZiqA==", ITER = 200000, BUILD = "2026-12-27T19:29:44Z";
+const SALT = "ev0xOILaHDHFB7jLr5ZiqA==", ITER = 200000, BUILD = "2026-12-27T19:42:18Z";
 const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const DAYL = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const MONS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -395,13 +483,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let KEY = null, D = null, ENTRIES = [], BYID = {}, SHOTS = {}, PICS = {}, FIRST = null;
-const state = {month: null, from: "cal", q: "", filter: "all", newest: store.get("js_newest") === "1", open: {}};
+const state = {month: null, from: "cal", q: "", filter: "all", newest: store.get("js_newest") === "1", open: {}, cur: null, viewing: null, sideDirty: false, mainDirty: false, shownMain: null, ci: []};
+const WIDE = matchMedia("(min-width: 960px)");
+let sideTab = null; const sideMem = {};
 const urls = new Map(), scrollMem = {};
 
 /* ---------- crypto + images ---------- */
 async function deriveKey(pw){
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
-  return crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(SALT), iterations:ITER, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(SALT), iterations:ITER, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["encrypt", "decrypt"]);
 }
 async function fetchDec(path, fresh){
   const r = await fetch(path, fresh ? {cache:"no-store"} : undefined);
@@ -562,7 +652,7 @@ function closeSheet(){ $("#sheet").hidden = true; document.body.classList.remove
 function shiftMonth(step){
   const b = monthBounds(), m = state.month, n = new Date(m.getFullYear(), m.getMonth() + step, 1);
   if(n < b.min || n > b.max) return;
-  state.month = n; render("/cal");
+  state.month = n; repaintTab();
 }
 
 /* ---------- entry ---------- */
@@ -644,19 +734,19 @@ function breakdownHTML(e){
   return `<div class="bdk">${top}${full ? `<div class="full" id="full"${open ? "" : " hidden"}>${full}</div><button class="more" data-more="${e.id}" aria-expanded="${open}">${open ? "Hide the full breakdown" : "Show the full breakdown"}</button>` : ""}${orig}</div>`;
 }
 function vEntry(id){
-  const e = BYID[id];
+  const e = BYID[id]; state.viewing = e ? id : null;
   if(!e) return `<div id="enav"><div class="enav-in"><a class="back" href="#/cal">${I.back}Calendar</a></div></div><p class="empty">That entry isn't in the log.</p>`;
   const backT = {cal:"Calendar", list:"List", stats:"Stats"}[state.from] || "Calendar";
   const pv = ENTRIES[e.i - 1], nx = ENTRIES[e.i + 1];
   const oc = e.outcome ? `<span class="oc">· ${esc(e.outcome)}</span>` : "";
   return `<div id="enav"><div class="enav-in"><a class="back" href="#/${state.from}" data-back>${I.back}${backT}</a><span class="etitle">${esc(e.title)}</span><span style="width:40px"></span></div></div>
-    <div class="ehead t-${e.type}"><div class="kind"><i class="dot"></i>${label(e)} ${oc}</div><h1 id="eh1">${esc(e.title)}</h1>
+    <div class="ew"><div class="ehead t-${e.type}"><div class="kind"><i class="dot"></i>${label(e)} ${oc}</div><h1 id="eh1">${esc(e.title)}</h1>
       <p class="when">${whenLong(e)}${e.days > 1 ? ` · ran over ${e.days} days` : e.stretch >= 5 ? ` · ${dur(e.stretch)}` : ""}</p>
       ${e.short ? `<p class="sum${e.short.length > 260 && !state.open['s' + e.id] ? " clamp" : ""}" id="sum">${esc(e.short)}</p>${e.short.length > 260 ? `<button class="rmore" data-sum="${e.id}">${state.open['s' + e.id] ? "Show less" : "Read more"}</button>` : ""}` : ""}</div>
     ${breakdownHTML(e)}
     <div class="key"><span><i style="background:var(--me)"></i>You</span><span><i style="background:var(--her);border:1px solid var(--s3)"></i>Shabs</span><span><i style="background:var(--cl)"></i>Claude</span><span><i style="background:var(--ed)"></i>Claude's, edited by you</span></div>
     ${chatHTML(e)}
-    <div class="pnav">${pv ? `<a href="#/e/${pv.id}"><small>Earlier</small><b>${esc(pv.title)}</b></a>` : "<span></span>"}${nx ? `<a class="nx" href="#/e/${nx.id}"><small>Later</small><b>${esc(nx.title)}</b></a>` : ""}</div>`;
+    <div class="pnav">${pv ? `<a href="#/e/${pv.id}"><small>Earlier</small><b>${esc(pv.title)}</b></a>` : "<span></span>"}${nx ? `<a class="nx" href="#/e/${nx.id}"><small>Later</small><b>${esc(nx.title)}</b></a>` : ""}</div></div>`;
 }
 
 /* ---------- list ---------- */
@@ -722,7 +812,9 @@ function vStats(){
   const c = t => ENTRIES.filter(e => e.type === t).length;
   const cm = ENTRIES.reduce((t, e) => t + e.msgs.length, 0);
   return `${header("Stats", "How things are going")}
-    <div class="tiles" style="margin-top:12px">
+    ${ciSectionHTML()}
+    <h2 class="sh">Fights</h2>
+    <div class="tiles">
       <div class="tile"><b>${st.cur.d}</b><span>${st.cur.d === 1 ? "day" : "days"} without a fight</span></div>
       <div class="tile"><b>${st.best.d}</b><span>longest run without a fight, in days</span></div>
       <div class="tile"><b>${fm}</b><span>${fm === 1 ? "fight" : "fights"} this month</span></div>
@@ -737,52 +829,205 @@ function vStats(){
       <div class="tile"><b>${cm}</b><span>messages Claude wrote</span></div><div class="tile"><b>${Object.keys(PICS).length}</b><span>photos and videos</span></div></div>`;
 }
 
+/* ---------- check-in (questions he answers, saved encrypted on this device) ---------- */
+const QS = [
+  {id:"me", t:"How happy are you with you and Shabs right now?", type:"scale", lo:"Not happy", hi:"Really happy", short:"Happy with us"},
+  {id:"her", t:"How happy do you think she is right now?", type:"scale", lo:"Not happy", hi:"Really happy", short:"How happy I think she is"},
+  {id:"effort", t:"Who's been putting in more effort lately?", type:"pick", o:["Me","Her","About even"], short:"More effort"},
+  {id:"calls", t:"How often did you two call this week?", type:"pick", o:["Not at all","Once or twice","A few times","Most days"], short:"Calls this week"},
+  {id:"best", t:"What was the best moment this week?", type:"text", short:"Best moment"},
+  {id:"bug", t:"What's been bugging you?", type:"text", quick:"Nothing really", short:"Bugging me"},
+  {id:"untold", t:"Is there anything you need to tell her but haven't?", type:"text", quick:"No, nothing", short:"Haven't told her"},
+  {id:"better", t:"What's one thing you want to do better this week?", type:"text", short:"Do better"},
+  {id:"long", t:"Do you see this going long term?", type:"pick", o:["Yes","Not sure","No"], short:"Long term"}
+];
+const WEEK = 7 * 864e5;
+let CI = null;
+function u8b64(u){ let s = ""; for(let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+async function ciLoad(){
+  const raw = store.get("js_ci"); if(!raw) return [];
+  try{ const buf = b64(raw); const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:buf.slice(0, 12)}, KEY, buf.slice(12)); return JSON.parse(new TextDecoder().decode(pt)); }
+  catch(e){ return []; }
+}
+async function ciSave(){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, KEY, new TextEncoder().encode(JSON.stringify(state.ci))));
+  const all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12);
+  store.set("js_ci", u8b64(all));
+}
+const ciLast = () => state.ci.length ? state.ci[state.ci.length - 1] : null;
+const ciDue = () => { const l = ciLast(); return !l || Date.now() - new Date(l.at) >= WEEK; };
+function updateBadge(){ const b = $("#cibadge"); if(b) b.hidden = !D || !ciDue(); }
+function ciText(c){
+  const d = new Date(c.at);
+  return `Check-in, ${dayLong(d)} ${d.getFullYear()}\n` + QS.map(q => `${q.short}: ${q.type === "scale" ? c.a[q.id] + "/10" : c.a[q.id]}`).join("\n");
+}
+function ciChartHTML(){
+  const L = state.ci.slice(-12); if(L.length < 2) return "";
+  const W = 320, H = 150, l = 24, r = 10, t = 10, b = 24;
+  const x = i => l + (W - l - r) * (L.length === 1 ? .5 : i / (L.length - 1));
+  const y = v => t + (H - t - b) * (1 - (v - 1) / 9);
+  const line = (k, col) => `<polyline fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${L.map((c, i) => x(i).toFixed(1) + "," + y(+c.a[k]).toFixed(1)).join(" ")}"/>` +
+    L.map((c, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(+c.a[k]).toFixed(1)}" r="4.5" fill="${col}" stroke="#1c1c1e" stroke-width="2"><title>${dayShort(new Date(c.at))}: ${c.a[k]}/10</title></circle>`).join("");
+  const grid = [1, 5, 10].map(v => `<line x1="${l}" x2="${W - r}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(84,84,88,.55)"/><text x="${l - 8}" y="${y(v) + 4}" fill="rgba(235,235,245,.4)" font-size="11" text-anchor="end">${v}</text>`).join("");
+  const xs = L.map((c, i) => (i === 0 || i === L.length - 1) ? `<text x="${x(i)}" y="${H - 6}" fill="rgba(235,235,245,.4)" font-size="11" text-anchor="${i === 0 ? "start" : "end"}">${dayShort(new Date(c.at))}</text>` : "").join("");
+  const last = L[L.length - 1];
+  return `<div class="card ci-chart"><div class="lg"><span><i style="background:var(--j)"></i>You</span><span><i style="background:var(--s)"></i>Her, your guess</span></div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Happiness over your check-ins, out of 10">${grid}${line("her", "#f0598f")}${line("me", "#4b8ff5")}${xs}</svg>
+    <div class="ci-read">Latest: you ${last.a.me}/10, her ${last.a.her}/10 (your guess)</div></div>`;
+}
+function ciSectionHTML(){
+  const last = ciLast(), due = ciDue();
+  const next = last ? new Date(+new Date(last.at) + WEEK) : null;
+  const resume = CI && !CI.done && Object.keys(CI.a).length;
+  const card = due
+    ? `<div class="cicard due"><h3><span class="dot t-fight"></span>${last ? "Your weekly check-in is due" : "Answer your first check-in"}</h3>
+        <p>${QS.length} quick questions about how things are going with Shabs. You have to answer all of them. It takes about 2 minutes.</p>
+        <button class="btn" data-ci="start">${resume ? "Carry on" : "Start the check-in"}</button></div>`
+    : `<div class="cicard"><h3>Check-in done</h3><p>Last one ${dayLong(new Date(last.at))}. The next one is due ${dayLong(next)}.</p>
+        <button class="btn2" data-ci="start">${resume ? "Carry on with the one you started" : "Do one now anyway"}</button></div>`;
+  if(!state.ci.length) return card;
+  const tiles = state.ci.length < 2 ? `<div class="ci-tiles" style="margin-top:10px"><div class="tile"><b>${last.a.me}/10</b><span>how happy you are</span></div><div class="tile"><b>${last.a.her}/10</b><span>how happy you think she is</span></div></div>` : "";
+  const hist = state.ci.map((c, i) => [c, i]).reverse().map(([c, i]) => { const d = new Date(c.at);
+    return `<details><summary>${dayShort(d)} ${d.getFullYear()}<span>${c.a.me}/10</span></summary><dl>${QS.map(q => `<dt>${esc(q.t)}</dt><dd>${esc(q.type === "scale" ? c.a[q.id] + " out of 10" : c.a[q.id])}</dd>`).join("")}</dl>
+      <button class="btn2" data-cicopy="${i}">Copy for Claude</button></details>`; }).join("");
+  return `${card}${tiles}<h2 class="sh">How you're feeling</h2>${ciChartHTML() || `<p class="note" style="margin-top:0">The chart shows up once you've done two check-ins.</p>`}
+    <h2 class="sh">Your answers</h2><div class="ci-hist">${hist}</div>`;
+}
+function ciOpen(){
+  if(!CI || CI.done) CI = {i: 0, a: {}};
+  $("#ci").hidden = false; document.body.classList.add("noscroll"); ciRender();
+}
+function ciClose(){ $("#ci").hidden = true; document.body.classList.remove("noscroll"); if(CI && CI.done) CI = null; repaintTab(); }
+function ciAnswered(q){ const v = CI.a[q.id]; return q.type === "text" ? !!(v && v.trim().length >= 2) : v !== undefined && v !== ""; }
+function ciRender(){
+  const box = $("#cibody");
+  if(CI.done){
+    box.innerHTML = `<div class="ci-done"><div class="emblem" style="width:96px;margin:0 auto">${EMB()}</div><h2>Check-in saved</h2>
+      <p>Saved on this device, locked with your password. Copy it and paste it to Claude if you want it added to your log.</p>
+      <button class="btn" data-cicopy="${state.ci.length - 1}">Copy for Claude</button><button class="btn2" data-ci="close">Done</button></div>`;
+    return;
+  }
+  const q = QS[CI.i], v = CI.a[q.id], n = QS.length;
+  let ctl = "";
+  if(q.type === "scale") ctl = `<div class="scale" role="radiogroup" aria-label="${esc(q.t)}">${[1,2,3,4,5,6,7,8,9,10].map(k => `<button class="${+v === k ? "on" : ""}" data-cival="${k}" role="radio" aria-checked="${+v === k}">${k}</button>`).join("")}</div><div class="scale-l"><span>1 = ${esc(q.lo)}</span><span>10 = ${esc(q.hi)}</span></div>`;
+  if(q.type === "pick") ctl = `<div class="picks" role="radiogroup" aria-label="${esc(q.t)}">${q.o.map(o => `<button class="${v === o ? "on" : ""}" data-cival="${esc(o)}" role="radio" aria-checked="${v === o}">${esc(o)}</button>`).join("")}</div>`;
+  if(q.type === "text") ctl = `<textarea class="ci-ta" id="cita" placeholder="Type your answer" aria-label="${esc(q.t)}">${esc(v || "")}</textarea>${q.quick ? `<button class="ci-quick" data-cival="${esc(q.quick)}">${esc(q.quick)}</button>` : ""}`;
+  box.innerHTML = `<div class="ci-top"><button class="ibtn" data-ci="close" aria-label="Close">&times;</button><b>Weekly check-in</b><span>${CI.i + 1} of ${n}</span></div>
+    <div class="ci-prog"><i style="width:${(CI.i + (ciAnswered(q) ? 1 : 0)) / n * 100}%"></i></div>
+    <h2 class="ci-q">${esc(q.t)}</h2>${q.type === "text" ? `<p class="ci-hint">You have to answer this one, even if it's short.</p>` : ""}${ctl}
+    <div class="ci-foot">${CI.i ? `<button class="btn2" data-ci="back">Back</button>` : ""}<button class="btn" data-ci="next" ${ciAnswered(q) ? "" : "disabled"}>${CI.i === n - 1 ? "Save check-in" : "Next"}</button></div>`;
+  const ta = $("#cita"); if(ta && !matchMedia("(hover:none)").matches) ta.focus();
+}
+async function ciNext(){
+  const q = QS[CI.i]; if(!ciAnswered(q)) return;
+  if(CI.i < QS.length - 1){ CI.i++; ciRender(); $("#ci").scrollTop = 0; return; }
+  state.ci.push({at: new Date().toISOString(), a: Object.assign({}, CI.a)});
+  try{ await ciSave(); }catch(e){ toast("Couldn't save it"); state.ci.pop(); return; }
+  CI.done = true; ciRender(); updateBadge();
+}
+$("#ci").addEventListener("click", ev => {
+  const t = ev.target.closest("button"); if(!t) return;
+  ev.stopPropagation();
+  if(t.dataset.cicopy !== undefined){ const c = state.ci[+t.dataset.cicopy]; if(c) copy(ciText(c)); return; }
+  const act = t.dataset.ci;
+  if(act === "close"){ ciClose(); return; }
+  if(act === "back"){ CI.i = Math.max(0, CI.i - 1); ciRender(); return; }
+  if(act === "next"){ ciNext(); return; }
+  if(t.dataset.cival !== undefined){
+    const q = QS[CI.i];
+    CI.a[q.id] = q.type === "scale" ? +t.dataset.cival : t.dataset.cival;
+    ciRender();
+  }
+});
+$("#ci").addEventListener("input", ev => {
+  if(ev.target.id !== "cita") return;
+  const q = QS[CI.i]; CI.a[q.id] = ev.target.value;
+  const nb = $('#ci [data-ci="next"]'); if(nb) nb.disabled = !ciAnswered(q);
+  $("#ci .ci-prog i").style.width = (CI.i + (ciAnswered(q) ? 1 : 0)) / QS.length * 100 + "%";
+});
+
 /* ---------- router ---------- */
 let lastHash = null;
+const isWide = () => document.body.classList.contains("wide");
+const tabHTML = tab => tab === "list" ? vList() : tab === "stats" ? vStats() : vCal();
+function markCur(){
+  const e = BYID[state.cur];
+  document.querySelectorAll("#side .row").forEach(r => r.classList.toggle("cur", r.getAttribute("href") === "#/e/" + state.cur));
+  document.querySelectorAll("#side .cd[data-day]").forEach(c => { const d = P(c.dataset.day + "T00:00"); c.classList.toggle("cur", !!e && e.d0 <= d && e.d1 >= d); });
+}
 function render(h){
-  const v = $("#view");
-  let tab = "cal";
-  if(h.startsWith("/e/")){ v.innerHTML = vEntry(decodeURIComponent(h.slice(3))); tab = null; }
-  else if(h === "/list"){ v.innerHTML = vList(); tab = "list"; }
-  else if(h === "/stats"){ v.innerHTML = vStats(); tab = "stats"; }
-  else { v.innerHTML = vCal(); tab = "cal"; }
-  document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.t === (tab || state.from)));
-  $("#sbar").hidden = !!h.startsWith("/e/");
-  lazy(v);
-  onScroll();
+  const wide = WIDE.matches;
+  document.body.classList.toggle("wide", wide);
+  const isE = h.startsWith("/e/");
+  const tab = isE ? state.from : (["list", "stats"].includes(h.slice(1)) ? h.slice(1) : "cal");
+  const v = $("#view"), side = $("#side");
+  if(wide){
+    if(sideTab !== tab || state.sideDirty){
+      const same = sideTab === tab, y = side.scrollTop;
+      if(sideTab && !same) sideMem[sideTab] = y;
+      side.innerHTML = tabHTML(tab); lazy(side);
+      side.scrollTop = same ? y : (sideMem[tab] || 0);
+      sideTab = tab; state.sideDirty = false;
+    }
+    let id = isE ? decodeURIComponent(h.slice(3)) : state.cur;
+    if(!id || !BYID[id]) id = ENTRIES.length ? ENTRIES[ENTRIES.length - 1].id : null;
+    if(id !== state.shownMain || state.mainDirty){
+      const keep = id === state.shownMain, y = v.scrollTop;
+      v.innerHTML = id ? vEntry(id) : `<p class="empty">Nothing logged yet.</p>`; lazy(v);
+      v.scrollTop = keep ? y : 0;
+      state.shownMain = id; state.mainDirty = false;
+    }
+    state.cur = id; markCur();
+  } else {
+    if(sideTab){ side.innerHTML = ""; sideTab = null; }
+    state.shownMain = null;
+    v.innerHTML = isE ? vEntry(decodeURIComponent(h.slice(3))) : tabHTML(tab); lazy(v);
+  }
+  document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.t === tab));
+  $("#sbar").hidden = wide || isE;
+  updateBadge(); onScroll();
 }
 function route(){
   if(!D) return;
   let h = location.hash.replace(/^#/, "") || "/cal";
   if(h.startsWith("/cal")) h = "/cal";
-  if(lastHash) scrollMem[lastHash] = window.scrollY;
-  const prev = lastHash; lastHash = h;
+  if(lastHash && !isWide()) scrollMem[lastHash] = window.scrollY;
+  lastHash = h;
   if(!h.startsWith("/e/")) state.from = h.slice(1);
   render(h);
-  window.scrollTo(0, h.startsWith("/e/") ? 0 : (scrollMem[h] || 0));
+  if(!isWide()) window.scrollTo(0, h.startsWith("/e/") ? 0 : (scrollMem[h] || 0));
+}
+function repaintTab(){
+  if(isWide()){ state.sideDirty = true; render(lastHash || "/cal"); return; }
+  const y = scrollY; render(lastHash || "/cal"); scrollTo(0, y);
 }
 window.addEventListener("hashchange", () => { if(!$("#sheet").hidden) closeSheet(); if(!$("#viewer").hidden) closeViewer(); route(); });
+WIDE.addEventListener("change", () => { if(!D) return; state.sideDirty = state.mainDirty = true; sideTab = null; render(lastHash || "/cal"); });
 function onScroll(){
   const nav = $("#enav"); if(!nav) return;
   const h1 = $("#eh1"); nav.classList.toggle("sc", !!h1 && h1.getBoundingClientRect().bottom < nav.getBoundingClientRect().bottom);
 }
 window.addEventListener("scroll", onScroll, {passive: true});
+$("#view").addEventListener("scroll", onScroll, {passive: true});
 
 /* ---------- events ---------- */
 document.addEventListener("click", async ev => {
   const t = ev.target.closest("button, a, [data-close]"); if(!t) return;
   if(t.matches("[data-close]")){ closeSheet(); return; }
   if(t.dataset.act === "lock"){ lockNow(); return; }
-  if(t.dataset.act === "sort"){ state.newest = !state.newest; store.set("js_newest", state.newest ? "1" : "0"); render("/list"); return; }
+  if(t.dataset.act === "sort"){ state.newest = !state.newest; store.set("js_newest", state.newest ? "1" : "0"); repaintTab(); return; }
   if(t.dataset.month){ shiftMonth(+t.dataset.month); return; }
   if(t.dataset.day){ openDay(t.dataset.day); return; }
-  if(t.dataset.filter){ state.filter = t.dataset.filter; render("/list"); return; }
+  if(t.dataset.filter){ state.filter = t.dataset.filter; repaintTab(); return; }
   if(t.dataset.wk !== undefined){ document.querySelectorAll(".wk-col").forEach(c => c.classList.toggle("sel", c === t)); $("#wkread").innerHTML = weekRead(+t.dataset.wk); return; }
   if(t.dataset.more){ const id = t.dataset.more; state.open[id] = !state.open[id]; const f = $("#full"); f.hidden = !state.open[id]; t.textContent = state.open[id] ? "Hide the full breakdown" : "Show the full breakdown"; t.setAttribute("aria-expanded", state.open[id]); return; }
   if(t.dataset.sum){ const k = 's' + t.dataset.sum; state.open[k] = !state.open[k]; $("#sum").classList.toggle("clamp", !state.open[k]); t.textContent = state.open[k] ? "Show less" : "Read more"; return; }
   if(t.dataset.copy !== undefined){ copy(t.dataset.copy); return; }
+  if(t.dataset.ci === "start"){ ciOpen(); return; }
+  if(t.dataset.cicopy !== undefined){ const c = state.ci[+t.dataset.cicopy]; if(c) copy(ciText(c)); return; }
   if(t.dataset.pic){
-    const e = BYID[lastHash.slice(3)]; const list = e.th.filter(x => x.pic).map(x => ({k:"x", id:x.pic, cap:x.alt || ""}));
+    const e = BYID[state.viewing]; if(!e) return; const list = e.th.filter(x => x.pic).map(x => ({k:"x", id:x.pic, cap:x.alt || ""}));
     openViewer(list, Math.max(0, list.findIndex(x => x.id === t.dataset.pic))); return;
   }
   if(t.dataset.orig){
@@ -794,7 +1039,7 @@ document.addEventListener("input", ev => {
   if(ev.target.id === "q"){ state.q = ev.target.value; $("#items").innerHTML = listItems(); }
 });
 document.addEventListener("change", ev => {
-  if(ev.target.id === "since" && ev.target.value){ store.set("js_since", ev.target.value); const y = scrollY; render("/stats"); scrollTo(0, y); }
+  if(ev.target.id === "since" && ev.target.value){ store.set("js_since", ev.target.value); repaintTab(); }
 });
 let sx = null, sy = null;
 document.addEventListener("touchstart", ev => { const c = ev.target.closest("#cal"); if(!c || ev.touches.length !== 1){ sx = null; return; } sx = ev.touches[0].clientX; sy = ev.touches[0].clientY; }, {passive: true});
@@ -828,13 +1073,17 @@ function vUpdate(i){
   V.i = i; [i - 1, i, i + 1].forEach(k => k >= 0 && k < V.list.length && vLoad(k));
   $("#vcount").textContent = V.list.length > 1 ? `${i + 1}/${V.list.length}` : "";
   $("#vcap").textContent = V.list[i] ? V.list[i].cap : "";
+  $("#vprev").style.visibility = i > 0 ? "" : "hidden"; $("#vnext").style.visibility = i < V.list.length - 1 ? "" : "hidden";
 }
 function closeViewer(){ $("#viewer").hidden = true; document.body.classList.remove("noscroll"); $("#vtrack").innerHTML = ""; }
 $("#vtrack").addEventListener("scroll", () => { const tr = $("#vtrack"); const i = Math.round(tr.scrollLeft / tr.clientWidth); if(i !== V.i) vUpdate(i); }, {passive: true});
 $("#vclose").onclick = closeViewer;
+const vGo = step => { const tr = $("#vtrack"); const i = Math.max(0, Math.min(V.list.length - 1, V.i + step)); tr.scrollTo({left: i * tr.clientWidth, behavior: reducedMotion() ? "auto" : "smooth"}); };
+$("#vprev").onclick = () => vGo(-1); $("#vnext").onclick = () => vGo(1);
 document.addEventListener("keydown", ev => {
+  if(!$("#viewer").hidden){ if(ev.key === "Escape") closeViewer(); else if(ev.key === "ArrowLeft") vGo(-1); else if(ev.key === "ArrowRight") vGo(1); return; }
   if(ev.key !== "Escape") return;
-  if(!$("#viewer").hidden) closeViewer(); else if(!$("#sheet").hidden) closeSheet();
+  if(!$("#ci").hidden) ciClose(); else if(!$("#sheet").hidden) closeSheet();
 });
 
 /* ---------- refresh + auto lock ---------- */
@@ -845,7 +1094,7 @@ async function refreshData(){
     const nd = JSON.parse(new TextDecoder().decode(plain));
     if(D && nd.build === D.build) return;
     D = nd; urls.clear(); prepare();
-    const y = scrollY; render(lastHash || "/cal"); scrollTo(0, y);
+    state.sideDirty = state.mainDirty = true; repaintTab();
     toast("Updated");
   }catch(e){}
 }
@@ -869,9 +1118,11 @@ async function unlock(pw){
   const plain = await fetchDec("d.bin?t=" + Date.now(), true);
   D = JSON.parse(new TextDecoder().decode(plain));
   prepare();
+  state.ci = await ciLoad();
 }
 function lockNow(){
-  KEY = null; D = null; lastHash = null;
+  KEY = null; D = null; lastHash = null; state.ci = []; CI = null; sideTab = null; state.shownMain = null;
+  $("#ci").hidden = true; document.body.classList.remove("noscroll", "wide");
   urls.forEach(p => p.then(u => URL.revokeObjectURL(u)).catch(() => {})); urls.clear();
   closeSheet(); if(!$("#viewer").hidden) closeViewer();
   $("#app").hidden = true; $("#view").innerHTML = "";
