@@ -450,7 +450,7 @@ body.wide .ci-foot{margin-top:0}
 </svg></template>
 
 <script>
-const SALT = "ev0xOILaHDHFB7jLr5ZiqA==", ITER = 200000, BUILD = "2026-12-28T18:45:50Z";
+const SALT = "ev0xOILaHDHFB7jLr5ZiqA==", ITER = 200000, BUILD = "2026-12-28T19:21:50Z";
 const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const DAYL = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const MONS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -701,6 +701,7 @@ function chatHTML(e){
       const cap = (x.q ? qHTML(x.q) : "") + (x.kind === "story" ? `<b style="font-size:13.5px">Her Instagram story</b>` : esc(x.x || ""));
       out += mediaHTML(Object.assign({}, x, {gs: !!gs}), w, cap, tm); prev = w; continue;
     }
+    if(x.gif){ out += `<div class="b ${w} pill${gs}"><span class="ci">${I.video}</span>GIF${tm}</div>`; prev = w; continue; }
     if(x.vid !== undefined){ out += `<div class="b ${w} pill${gs}"><span class="ci">${I.video}</span>Video${x.vid ? " · " + esc(x.vid) : ""}${tm}</div>`; prev = w; continue; }
     const img = x.img ? `<span class="imgn">${I.photo}${esc(x.img)}</span>` : "";
     out += `<div class="b ${w}${gs}">${qHTML(x.q)}${img}${esc(x.x)}${tm}</div>`;
