@@ -40,6 +40,10 @@ a{color:inherit;text-decoration:none}
 .t-sweet{--tc:var(--sweet);--tbg:rgba(255,126,182,.12);--tbd:rgba(255,126,182,.55)}
 .t-deep{--tc:var(--deep);--tbg:rgba(165,148,255,.13);--tbd:rgba(165,148,255,.6)}
 .t-everyday{--tc:var(--everyday);--tbg:rgba(152,152,159,.13);--tbd:rgba(152,152,159,.55)}
+.t-ny{--tc:#ffc94a;--tbg:rgba(255,201,74,.14);--tbd:rgba(255,201,74,.75)}
+.bar.t-ny{background:linear-gradient(90deg,#ffc94a,#ff7eb6)}
+.nyb{display:inline-flex;align-items:center;gap:5px;margin-left:2px;padding:3px 10px;border-radius:999px;font:inherit;font-size:12.5px;font-weight:700;color:#1d1500;background:linear-gradient(90deg,#ffc94a,#ff9ec8);border:0;cursor:pointer}
+#fw{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--tc);flex:none}
 
 /* ---------- lock ---------- */
@@ -450,7 +454,7 @@ body.wide .ci-foot{margin-top:0}
 </svg></template>
 
 <script>
-const SALT = "ev0xOILaHDHFB7jLr5ZiqA==", ITER = 200000, BUILD = "2027-01-01T21:29:08Z";
+const SALT = "ev0xOILaHDHFB7jLr5ZiqA==", ITER = 200000, BUILD = "2027-01-01T21:34:55Z";
 const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const DAYL = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const MONS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -526,6 +530,7 @@ const dayLong = d => `${DAYL[d.getDay()]} ${d.getDate()} ${MONL[d.getMonth()]}`;
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 function dur(m){ m = Math.round(m); if(m < 1) return "under a minute"; const h = Math.floor(m / 60), r = m % 60; return (h ? h + "h" : "") + (h && r ? " " : "") + (r ? r + "m" : ""); }
 const label = e => e.type === "fight" ? (SIZES[e.size] || "Fight") : TYPES[e.type];
+const tcls = e => e.ny ? "ny" : e.type;
 function whenLong(e){
   if(!e.e || +e.e === +e.s) return `${dayShort(e.s)}, ${hm(e.s)}`;
   if(sameDay(e.s, e.e)) return `${dayShort(e.s)}, ${hm(e.s)} to ${hm(e.e)}`;
@@ -565,9 +570,9 @@ const RANK = {fight:4, deep:3, sweet:2, everyday:1};
 function rowHTML(e, dayRef){
   const d = dayRef || e.s;
   const multi = e.days > 1 ? `<span class="span2">${e.days} days</span>` : "";
-  return `<a class="row t-${e.type}" href="#/e/${e.id}">
+  return `<a class="row t-${tcls(e)}" href="#/e/${e.id}">
     <span class="rd"><b>${d.getDate()}</b><small>${DAYS[d.getDay()]}</small></span>
-    <span class="rm"><b>${esc(e.title)}</b><small><i class="dot"></i>${label(e)} · ${whenRow(e)} ${multi}</small></span>${I.chev}</a>`;
+    <span class="rm"><b>${esc(e.title)}</b><small><i class="dot"></i>${label(e)}${e.ny ? " · 🎆 First of 2027" : ""} · ${whenRow(e)} ${multi}</small></span>${I.chev}</a>`;
 }
 function header(title, sub){
   return `<header class="hd"><div><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ""}</div><button class="ibtn" data-act="lock" aria-label="Lock">${I.lock}</button></header>`;
@@ -614,11 +619,11 @@ function calendarHTML(){
       const n = b - a + 1;
       if(s.e.days > 1){
         const L = cl ? 0 : 2, R = cr ? 0 : 2;
-        bands += `<span class="band t-${s.e.type}${cl ? " cl" : ""}${cr ? " cr" : ""}" style="left:calc(${a} * 100% / 7 + ${L}px);width:calc(${n} * 100% / 7 - ${L + R}px)"></span>`;
+        bands += `<span class="band t-${tcls(s.e)}${cl ? " cl" : ""}${cr ? " cr" : ""}" style="left:calc(${a} * 100% / 7 + ${L}px);width:calc(${n} * 100% / 7 - ${L + R}px)"></span>`;
       }
       if(s.l >= MAXL){ for(let c = a; c <= b; c++) hidden[c]++; return; }
       const L = cl ? 0 : 6, R = cr ? 0 : 6;
-      bars += `<span class="bar t-${s.e.type}${cl ? " cl" : ""}${cr ? " cr" : ""}" style="top:${42 + s.l * 10}px;left:calc(${a} * 100% / 7 + ${L}px);width:calc(${n} * 100% / 7 - ${L + R}px)"></span>`;
+      bars += `<span class="bar t-${tcls(s.e)}${cl ? " cl" : ""}${cr ? " cr" : ""}" style="top:${42 + s.l * 10}px;left:calc(${a} * 100% / 7 + ${L}px);width:calc(${n} * 100% / 7 - ${L + R}px)"></span>`;
     });
     hidden.forEach((h, c) => { if(h) bars += `<span style="position:absolute;bottom:4px;left:calc(${c} * 100% / 7);width:calc(100% / 7);text-align:center;font-size:10.5px;font-weight:600;color:var(--ink2)">+${h}</span>`; });
     html += `<div class="wkrow" style="--rh:${rh}px"><div class="bands">${bands}</div>${cells}<div class="bars">${bars}</div></div>`;
@@ -635,7 +640,7 @@ function vCal(){
       <button class="ibtn" data-month="-1" aria-label="Previous month" ${m <= b.min ? "disabled" : ""}>${I.prev}</button>
       <button class="ibtn" data-month="1" aria-label="Next month" ${m >= b.max ? "disabled" : ""}>${I.next}</button></div></div>
     <div class="cal" id="cal"><div class="cal-w">${["M","T","W","T","F","S","S"].map(x => `<span>${x}</span>`).join("")}</div>${calendarHTML()}</div>
-    <div class="legend"><span class="t-fight"><i class="dot"></i>Fight</span><span class="t-sweet"><i class="dot"></i>Sweet</span><span class="t-deep"><i class="dot"></i>Deep talk</span><span class="t-everyday"><i class="dot"></i>Everyday</span><span><i class="br"></i>Ran over more than one day</span></div>
+    <div class="legend"><span class="t-fight"><i class="dot"></i>Fight</span><span class="t-sweet"><i class="dot"></i>Sweet</span><span class="t-deep"><i class="dot"></i>Deep talk</span><span class="t-everyday"><i class="dot"></i>Everyday</span>${ENTRIES.some(x => x.ny) ? `<span class="t-ny"><i class="dot"></i>First fight of 2027</span>` : ""}<span><i class="br"></i>Ran over more than one day</span></div>
     ${live ? `<a class="live" href="#/e/${live.id}"><span class="pulse"></span><span><b>Still going: ${esc(live.title)}</b><small>${whenLong(live)}</small></span></a>` : ""}
     <h2 class="sh" style="margin-bottom:2px">This month</h2><p class="note" style="margin:0 var(--pad) 12px">${counts.map(([t, n]) => `${n} ${t === "fight" ? (n === 1 ? "fight" : "fights") : t === "deep" ? (n === 1 ? "deep talk" : "deep talks") : t}`).join(", ") || "Nothing yet"}</p>
     ${inMonth.length ? `<div class="rows">${inMonth.map(e => rowHTML(e)).join("")}</div>` : `<p class="empty">Nothing logged this month.</p>`}`;
@@ -742,7 +747,7 @@ function vEntry(id){
   const pv = ENTRIES[e.i - 1], nx = ENTRIES[e.i + 1];
   const oc = e.outcome ? `<span class="oc">· ${esc(e.outcome)}</span>` : "";
   return `<div id="enav"><div class="enav-in"><a class="back" href="#/${state.from}" data-back>${I.back}${backT}</a><span class="etitle">${esc(e.title)}</span><span style="width:40px"></span></div></div>
-    <div class="ew"><div class="ehead t-${e.type}"><div class="kind"><i class="dot"></i>${label(e)} ${oc}</div><h1 id="eh1">${esc(e.title)}</h1>
+    <div class="ew"><div class="ehead t-${tcls(e)}"><div class="kind"><i class="dot"></i>${label(e)} ${oc}${e.ny ? `<button class="nyb" data-fw aria-label="Play the fireworks again">🎆 First fight of 2027</button>` : ""}</div><h1 id="eh1">${esc(e.title)}</h1>
       <p class="when">${whenLong(e)}${e.days > 1 ? ` · ran over ${e.days} days` : e.stretch >= 5 ? ` · ${dur(e.stretch)}` : ""}</p>
       ${e.short ? `<p class="sum${e.short.length > 260 && !state.open['s' + e.id] ? " clamp" : ""}" id="sum">${esc(e.short)}</p>${e.short.length > 260 ? `<button class="rmore" data-sum="${e.id}">${state.open['s' + e.id] ? "Show less" : "Read more"}</button>` : ""}` : ""}</div>
     ${breakdownHTML(e)}
@@ -1006,14 +1011,66 @@ function render(h){
   $("#sbar").hidden = wide || isE;
   updateBadge(); onScroll();
 }
+/* ---------- fireworks (first fight of the new year) ---------- */
+function fireworks(){
+  const old = document.getElementById("fw"); if(old) old.remove();
+  const c = document.createElement("canvas"); c.id = "fw"; document.body.appendChild(c);
+  const dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+  c.width = W * dpr; c.height = H * dpr;
+  const g = c.getContext("2d"); g.scale(dpr, dpr);
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const COLS = ["#ffc94a", "#ff7eb6", "#7fe3ff", "#ffffff", "#a594ff", "#ff8a5c"];
+  const N = calm ? 3 : 11, rockets = [], sparks = [];
+  let launched = 0, done = false; const t0 = performance.now(); let last = t0;
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  function launch(){
+    const x = W * (0.12 + Math.random() * 0.76), ty = H * (0.1 + Math.random() * 0.36);
+    rockets.push({x, y: H + 8, px: x, py: H + 8, vx: (Math.random() - .5) * 1.4, vy: -(H - ty) / 48, ty, col: pick(COLS)});
+  }
+  function burst(r){
+    const n = calm ? 50 : 90 + Math.floor(Math.random() * 40), sp = 3 + Math.random() * 2.2, two = Math.random() < .4 ? pick(COLS) : null;
+    for(let i = 0; i < n; i++){
+      const a = Math.PI * 2 * i / n + Math.random() * .12, v = sp * (0.45 + Math.random() * 0.75);
+      sparks.push({x: r.x, y: r.y, px: r.x, py: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: 0.011 + Math.random() * 0.011, col: two && i % 2 ? two : (Math.random() < .15 ? "#ffffff" : r.col)});
+    }
+  }
+  function frame(now){
+    if(done) return;
+    const dt = Math.min(2.5, (now - last) / 16.67); last = now;
+    if(launched < N && now - t0 > launched * 270){ launch(); launched++; }
+    g.clearRect(0, 0, W, H); g.globalCompositeOperation = "lighter"; g.lineCap = "round";
+    for(let i = rockets.length - 1; i >= 0; i--){
+      const r = rockets[i]; r.px = r.x; r.py = r.y; r.x += r.vx * dt; r.y += r.vy * dt; r.vy *= Math.pow(0.985, dt);
+      g.strokeStyle = r.col; g.globalAlpha = 0.9; g.lineWidth = 2.4;
+      g.beginPath(); g.moveTo(r.px, r.py + 10); g.lineTo(r.x, r.y); g.stroke();
+      if(r.y <= r.ty || r.vy > -1.2){ burst(r); rockets.splice(i, 1);
+        g.globalAlpha = 0.5; g.fillStyle = r.col; g.beginPath(); g.arc(r.x, r.y, 26, 0, 6.283); g.fill(); }
+    }
+    for(let i = sparks.length - 1; i >= 0; i--){
+      const p = sparks[i]; p.px = p.x; p.py = p.y;
+      p.vx *= Math.pow(0.975, dt); p.vy = p.vy * Math.pow(0.975, dt) + 0.05 * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.life -= p.decay * dt;
+      if(p.life <= 0){ sparks.splice(i, 1); continue; }
+      const a = Math.min(1, p.life * 1.4); g.globalAlpha = a; g.strokeStyle = p.col; g.fillStyle = p.col; g.lineWidth = 2.4;
+      g.beginPath(); g.moveTo(p.x - p.vx * 4, p.y - p.vy * 4); g.lineTo(p.x, p.y); g.stroke();
+      g.beginPath(); g.arc(p.x, p.y, 1.9, 0, 6.283); g.fill();
+    }
+    g.globalAlpha = 1;
+    if(launched >= N && !rockets.length && !sparks.length){ done = true; c.remove(); return; }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  setTimeout(() => { done = true; c.remove(); }, 9000);
+}
 function route(){
   if(!D) return;
   let h = location.hash.replace(/^#/, "") || "/cal";
   if(h.startsWith("/cal")) h = "/cal";
   if(lastHash && !isWide()) scrollMem[lastHash] = window.scrollY;
-  lastHash = h;
+  const prevHash = lastHash; lastHash = h;
   if(!h.startsWith("/e/")) state.from = h.slice(1);
   render(h);
+  if(h.startsWith("/e/") && prevHash !== h){ const fe = BYID[decodeURIComponent(h.slice(3))]; if(fe && fe.ny) setTimeout(fireworks, 150); }
   if(!isWide()) window.scrollTo(0, h.startsWith("/e/") ? 0 : (scrollMem[h] || 0));
 }
 function repaintTab(){
@@ -1040,6 +1097,7 @@ document.addEventListener("click", async ev => {
   if(t.dataset.filter){ state.filter = t.dataset.filter; repaintTab(); return; }
   if(t.dataset.wk !== undefined){ document.querySelectorAll(".wk-col").forEach(c => c.classList.toggle("sel", c === t)); $("#wkread").innerHTML = weekRead(+t.dataset.wk); return; }
   if(t.dataset.more){ const id = t.dataset.more; state.open[id] = !state.open[id]; const f = $("#full"); f.hidden = !state.open[id]; t.textContent = state.open[id] ? "Hide the full breakdown" : "Show the full breakdown"; t.setAttribute("aria-expanded", state.open[id]); return; }
+  if(t.dataset.fw !== undefined){ fireworks(); return; }
   if(t.dataset.sum){ const k = 's' + t.dataset.sum; state.open[k] = !state.open[k]; $("#sum").classList.toggle("clamp", !state.open[k]); t.textContent = state.open[k] ? "Show less" : "Read more"; return; }
   if(t.dataset.ci === "start"){ ciOpen(); return; }
   if(t.dataset.cicopy !== undefined){ const c = state.ci[+t.dataset.cicopy]; if(c) copy(ciText(c)); return; }
